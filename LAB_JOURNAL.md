@@ -144,6 +144,7 @@ analysis can exclude them.
   silent auto-restart) after Tim asked for a failsafe.
 - Dec 30 9:01pm CT: watchdog found dashboard deploy loop down (crypto+sports running, state files valid); restarted loop. No exit rules delayed — open crypto (XRP/BTC/SOL 9:15pm windows) and sports positions remained under their running bots.
 - Dec 30 9:47pm CT: dashboard loop was killed again (SIGTERM) after the 9:01pm restart; relaunched detached (setsid/nohup). Crypto+sports stayed up throughout, state files valid, no exit rules delayed.
+- Dec 31 2:16pm CT: watchdog found queued restarts completing — crypto up 2:16pm, sports up 2:17pm, state files valid and updating. Cancelled a second queued crypto restart (2:08pm wrapper, would have duplicated crypto ~2:18pm). Sports' 13 open positions rode through the gap; exit checks may have been delayed until 2:17pm.
 
 ### Dec 30 night — Trend Rider (regime filter)
 Tim asked why everything is winning (trending market? predictable?)
@@ -172,3 +173,6 @@ API key (free) + WebSocket stream + dynamic dashboard.
 Tim asked whether leaving at 92c would ever have saved a Follow+Hold loss. Checked the record: Follow+Hold 75 closed trades, 58 wins (+$124.45), 17 losses (-$79.16). Cross-checked the 17 losses against Momentum Exit cash-outs on the same tickers (a proxy for "price reached 92c before dying"): **zero** of the 17 showed that pattern. Losses went down and stayed down; late reversals after 92c have not happened yet in our data.
 
 **Prediction, logged before Hold 92 trades:** the 92c insurance probably buys nothing, and Hold 92 likely finishes behind Follow+Hold by roughly the 8c per win it gives up (minus fees saved on reversals that may never come). If a choppy regime produces post-92 reversals, the lane wins and the prediction is wrong — either way the race decides. Theory, prediction, test, no ego.
+
+### Dec 31, 2026 — Kalshi read-only API key live
+Tim created a read-only Kalshi API key (Ed25519, "Read all data" scope only — cannot trade or transfer; a full-access key would be a separate future decision if real money ever clears the retest ladder). Muse's vault cannot store signed-request keys, so the private key lives at ~/.kalshi/private_key.pem (600 perms, gitignored, never in repo). Bots now sign market-data requests: authenticated rate budget instead of anonymous feed blocks. Plumbing change only — no strategy rules touched.
