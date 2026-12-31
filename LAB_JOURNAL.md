@@ -177,3 +177,6 @@ Tim asked whether leaving at 92c would ever have saved a Follow+Hold loss. Check
 
 ### Dec 31, 2026 — Kalshi read-only API key live
 Tim created a read-only Kalshi API key (Ed25519, "Read all data" scope only — cannot trade or transfer; a full-access key would be a separate future decision if real money ever clears the retest ladder). Muse's vault cannot store signed-request keys, so the private key lives at ~/.kalshi/private_key.pem (600 perms, gitignored, never in repo). Bots now sign market-data requests: authenticated rate budget instead of anonymous feed blocks. Plumbing change only — no strategy rules touched.
+
+### Dec 31, 2026 — Dynamic dashboard backend live
+Tim created Supabase project (free tier) and ran the standings table SQL himself. Pusher copies standings JSON to Supabase every 60s; live.html fetches every 10s and redraws in place. GitHub stays clean — only code/journal commits, no minute-by-minute data pushes (Tim: "all these ugly git pushes i dont want"; standard: "clean and sexy on all fronts"). Education log started (EDUCATION_LOG.md) tracking Tim's learning in bites.
