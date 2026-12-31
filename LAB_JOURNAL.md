@@ -163,3 +163,7 @@ raised 20s -> 60s at ~9:50pm to stop hammering. Tim's instruction:
 log it, keep experiment clean, and this window can be excluded from
 analysis if it distorts trends. Fix planned Dec 31: authenticated
 API key (free) + WebSocket stream + dynamic dashboard.
+
+### Dec 31, 2026 — GitHub live + Hold 92 lane
+- Tim created GitHub account **timtmpltn** and public repo **paper-bot-lab**; lab code, journal and logs pushed as portfolio piece #1 (fine-grained token, Contents read/write on that repo only, stored in Muse secure vault; SSH deploy key added but VM proxy blocks SSH, so pushes go via HTTPS Contents API).
+- Tim's insight, his words in substance: the conservative lanes lose because fees/spread on early exits bite. Spawned **Hold 92**: Follow entries, no stop-loss, sell only at 92c bid, races Follow+Hold as control. Starts $100 fake.
