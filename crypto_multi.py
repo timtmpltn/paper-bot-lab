@@ -81,7 +81,9 @@ def current_market(coin):
             stamp = close.strftime("%y%b%d%H%M").upper()
             tickers += [f"KX{c}15M-{stamp}-{close:%M}" for c in COINS]
         try:
-            data = get(f"{KALSHI}/markets?tickers={','.join(tickers)}")
+            # Authenticated read (Dec 31): proper rate budget, no anon blocks.
+            from kalshi_auth import signed_get
+            data = signed_get(f"/trade-api/v2/markets?tickers={','.join(tickers)}")
             _batch["markets"] = {m["ticker"]: m for m in data.get("markets", [])}
             _batch["at"] = time.time()
         except Exception:
