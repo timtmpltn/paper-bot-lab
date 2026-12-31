@@ -1,0 +1,16 @@
+time,variant,event,ticker,label,price,pnl,bankroll
+2026-12-31T00:46:27.308939+00:00,dumb_80,enter,KXNFLGAME-27JAN03PHISF-SF,San Francisco (Philadelphia Eagles at San Francisco 49ers),0.93,,95.33
+2026-12-31T00:46:27.308939+00:00,dumb_80,enter,KXNFLGAME-27JAN03BUFMIA-BUF,Buffalo (Buffalo Bills at Miami Dolphins),0.92,,90.7
+2026-12-31T00:46:27.308939+00:00,dumb_80,enter,KXNFLGAME-26DEC31BALCIN-CIN,Cincinnati (Baltimore Ravens at Cincinnati Bengals),0.84,,86.45
+2026-12-31T00:46:27.308939+00:00,dumb_80,enter,KXNBAGAME-26DEC30BOSCHI-BOS,Boston (Boston Celtics at Chicago Bulls),0.85,,82.16
+2026-12-31T01:06:28.158190+00:00,dumb_combo,enter,COMBO-2026-12-31,San Francisco + Buffalo + Cincinnati + Boston,0.604,,95.04
+2026-12-31T01:13:26.772321+00:00,dumb_72_83_3pt,enter,KXNFLGAME-27JAN02WASJAC-JAC,Jacksonville (Washington Commanders at Jacksonville Jaguars),0.74,,95.48
+2026-12-31T01:13:26.772321+00:00,dumb_72_83_3pt,enter,KXNCAAFGAME-27JAN01IOWAND-ND,Notre Dame (Iowa Hawkeyes at Notre Dame Fighting Irish),0.78,,90.73
+2026-12-31T01:13:26.772321+00:00,dumb_72_83_3pt,enter,KXNCAAFGAME-27JAN02OHIONDSU-NDSU,North Dakota St. (Ohio Bobcats at North Dakota State Bison),0.78,,85.98
+2026-12-31T01:13:26.772321+00:00,dumb_72_83_3pt,enter,KXNCAAFGAME-26DEC31SMUUCLA-UCLA,UCLA (SMU Mustangs at UCLA Bruins),0.75,,81.4
+2026-12-31T03:38:26.864208+00:00,dumb_80,settled,KXNBAGAME-26DEC30BOSCHI-BOS,Boston (Boston Celtics at Chicago Bulls),0.0,0.71,87.16
+2026-12-31T03:38:26.864208+00:00,dumb_80,enter,KXNCAAFGAME-27JAN01BYUUGA-UGA,Georgia (BYU Cougars at Georgia Bulldogs),0.88,,82.72
+2026-12-31T13:07:56.857304+00:00,dumb_smart,enter,KXNFLGAME-26DEC31BALCIN-CIN,Cincinnati (Baltimore Ravens at Cincinnati Bengals),0.84,,95.75
+2026-12-31T13:23:16.809258+00:00,dumb_72_83,enter,KXNFLGAME-26DEC31BALCIN-CIN,Cincinnati (Baltimore Ravens at Cincinnati Bengals),0.84,,95.75
+2026-12-31T16:27:15.855952+00:00,longshot,enter,KXNHLGAME-27JAN02CGYWPG-CGY,Calgary (Winnipeg Jets at Calgary Flames),0.38,,95.24
+2026-12-31T18:32:25.195360+00:00,dumb_72_83,enter,KXNFLGAME-27JAN03INDCLE-CLE,Cleveland (Indianapolis Colts at Cleveland Browns),0.72,,91.35
