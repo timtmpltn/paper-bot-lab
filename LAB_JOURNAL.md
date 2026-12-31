@@ -167,3 +167,8 @@ API key (free) + WebSocket stream + dynamic dashboard.
 ### Dec 31, 2026 — GitHub live + Hold 92 lane
 - Tim created GitHub account **timtmpltn** and public repo **paper-bot-lab**; lab code, journal and logs pushed as portfolio piece #1 (fine-grained token, Contents read/write on that repo only, stored in Muse secure vault; SSH deploy key added but VM proxy blocks SSH, so pushes go via HTTPS Contents API).
 - Tim's insight, his words in substance: the conservative lanes lose because fees/spread on early exits bite. Spawned **Hold 92**: Follow entries, no stop-loss, sell only at 92c bid, races Follow+Hold as control. Starts $100 fake.
+
+### Dec 31, 2026 — Hold 92 prediction, stated before results
+Tim asked whether leaving at 92c would ever have saved a Follow+Hold loss. Checked the record: Follow+Hold 75 closed trades, 58 wins (+$124.45), 17 losses (-$79.16). Cross-checked the 17 losses against Momentum Exit cash-outs on the same tickers (a proxy for "price reached 92c before dying"): **zero** of the 17 showed that pattern. Losses went down and stayed down; late reversals after 92c have not happened yet in our data.
+
+**Prediction, logged before Hold 92 trades:** the 92c insurance probably buys nothing, and Hold 92 likely finishes behind Follow+Hold by roughly the 8c per win it gives up (minus fees saved on reversals that may never come). If a choppy regime produces post-92 reversals, the lane wins and the prediction is wrong — either way the race decides. Theory, prediction, test, no ego.
