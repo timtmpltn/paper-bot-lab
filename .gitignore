@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 dashboard.html
 tim-profile.md
+*.pem
+Twinkle_lab_computer.txt
