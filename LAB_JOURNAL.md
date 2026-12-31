@@ -1,0 +1,165 @@
+# Paper Bot Lab — Lab Journal
+
+**What this is:** A paper-trading research lab for Kalshi prediction markets,
+built and directed by Tim Templeton with AI assistance (Twinkle/Muse).
+No real money is traded. Every strategy runs on a fake $100 bankroll,
+$5 maximum per trade, with every trade and decision logged.
+
+**Public dashboard:** https://paper-bot-lab-timmy-75a6.vercel.app
+
+## The question
+Can a simple probability model find mispriced contracts on Kalshi —
+15-minute crypto up/down markets and sports game-winner markets —
+often enough to beat fees and the spread?
+
+## Method (the part that matters)
+- **Parallel lanes, never tweaked mid-run.** Each strategy variant races
+  the others on the same live data. When we learn something, we spawn a
+  *new* lane with the change and keep the original as the control group.
+  Changing a running lane would make its results meaningless.
+- **Calibration over luck.** Every 15-minute window, the bot logs its
+  model's probability vs. the market price for all five coins, trade or
+  not (~20 samples/hour). Trades tell us about luck; calibration tells
+  us whether the math is honest.
+- **Paper proof before real money.** Hundreds of trades, across
+  different days, with win rate × average win beating loss rate ×
+  average loss after fees — consistently — before any real stake is
+  even discussed. Scaling, if ever, comes from profits, never deposits.
+
+## Timeline
+
+### Dec 29, 2026 — first bot
+General Kalshi paper bot: arbitrage scan (Yes + No + fees < $1) and a
+value scan against supplied fair probabilities. $100 fake, $5 max,
+5-point edge required after fees. First scan of 3,097 markets: no trades.
+Passing is free.
+
+### Dec 30, 2026 — crypto lanes
+- Built a 15-minute BTC bot. Fair probability from a digital-option
+  model: Phi(ln(spot/strike) / (sigma × sqrt(time left))), spot and
+  realized volatility from Coinbase, adjusted for Kalshi's 60-second
+  settlement averaging.
+- **First version lost $8.73** repeatedly buying cheap sub-50% longshots
+  in the same window. Tim's correction, verbatim: *"follow the
+  probability. Betting in less than 50 percent likely stuff is not good
+  generally unless you have math to back it up!!!"*
+- Rebuilt as parallel lanes, $100 fake each:
+  - **Follow** — 55%+ only, 7pt edge, +20% take-profit / -40% cut
+  - **Longshot** — under 50%, 7pt edge (the suspect, kept as control)
+  - **Longshot Strict** — 35–49%, 12pt edge
+  - **Follow + Hold** — same entries as Follow, rides to settlement
+  - **Momentum Exit** — sells when the bid overruns model probability
+    by 3+ points (harvesting overreaction instead of betting on it)
+- Expanded from BTC to BTC/ETH/SOL/XRP/DOGE at Tim's direction
+  (*"Add em all!!"*), with a warning logged: coins are correlated, so
+  five coins = more trades, not five independent samples.
+- Added calibration snapshots (model vs. market every window).
+
+### Dec 30, 2026 — sports lanes
+- Fair probability = DraftKings moneylines via ESPN, vig removed.
+- NFL/NBA/NHL/NCAAF game-winner markets, matched by both teams,
+  league, and date. (Two matching bugs — Celtics/Bruins city collision,
+  wrong-date game — were caught and fixed before any trades counted.)
+- Four lanes mirroring crypto at a 5pt edge bar: **zero trades** in the
+  first scans. Kalshi prices matched the book. That is a finding, not a
+  failure: pregame sports prices are efficient at that bar.
+- Tim approved two 3pt-edge lanes to test whether the bar was too strict.
+
+### Dec 30, 2026 — research
+Deep research on how Vegas/sharp bettors react to inputs (injuries,
+weather, steam moves, reverse line movement, momentum). Headline:
+most effects are real but already priced in; what survives is price
+discipline — stale prices vs. sharp consensus, maker over taker,
+avoiding cheap longshots, judging by closing-line value.
+
+### Dec 30, 2026 — infrastructure lessons
+- **Rate limits are a real cost.** Polling five coins separately got
+  the bot throttled (HTTP 429), delaying exits and settlements.
+  Fix: batch all five coins into one API request (tickers are
+  predictable; stamps are Eastern Time), slower checks, backoff.
+  Splitting across machines to dodge the limit was considered and
+  rejected — evading a provider's limit risks the account and doesn't
+  fix the underlying polling design. The proper long-term fix is a
+  WebSocket feed (prices pushed, not polled).
+- **Stop-loss slippage is real in cheap contracts.** A DOGE position
+  gapped from a 23¢ entry through the -40% stop to a 4.4¢ bid between
+  checks: -$4.03 instead of the planned -$2.
+- **Winning often ≠ winning money.** Follow won 10 of 15 trades and was
+  still down: +20% caps wins, -40% lets losses run, fees/spread take a
+  bite every trade. Exits matter as much as entries; Follow+Hold and
+  Momentum Exit outperformed fixed take-profit early.
+
+## Guardrails
+- Paper only. No API key, no account orders, no real money.
+- $5 maximum paper stake per trade, hard-coded.
+- Nothing deleted: losing lanes and logs are evidence.
+- Dashboard is public and read-only; controls stay in chat with the
+  supervisor (Twinkle) rather than a public login page.
+
+## How to explain this to an employer
+"I built a research lab that tests trading strategies against live
+market data with fake money. I designed parallel experiments with
+control groups, logged calibration data to check whether the model's
+probabilities were honest, caught execution problems like rate limits
+and stop-loss slippage, and documented every failure. The strategies
+may or may not make money — the point is the method: hypothesize,
+test, measure, don't lie to yourself about results. I directed an AI
+to build it, and I caught its mistakes — including the first version's
+longshot bleed — by reading the data."
+
+### Dec 30 evening — exit-rule evolution
+Tim watched wins dip back into losses and asked for sooner cash-outs.
+Spawned Quick Exit (+10%) and Momentum Quick (spike or +10%); both went
+4-for-4 early ($103.13) — Tim himself flagged "not enough data."
+Next advancement designed together: **Momentum Smart** — sell at fair
+value (model −2pts), spike rule, trailing lock (up +10% → never give
+back below +5%), −40% floor. "Buy the mispricing, sell when it's
+corrected, never give back a win."
+Dashboard: expandable lane cards with layman's rules, sparklines beside
+equity, settled/pending labels instead of misleading $0, 2-minute
+republish + 30s tab reload after Tim demanded realtime numbers/money.
+
+### Dec 30 evening — sports dumb lanes
+Tim: "Can we make a sports dumb and bet 5 on any 80% favored" +
+"Cashout if value goes below 2.50." Spawned Dumb 80 (any 80%+ fav,
+$2.50 value floor) — first scan overpaid 2-3pts on all 4 buys
+(49ers 93c vs 91% fair, Bills 92c, Bengals 84c, Celtics 85c),
+visible favorite shade. Counter-lanes: Dumb Smart (75-88%, within
+2pts of fair), Tim's Dumb 72-83, Dumb Dumb Combo (parlay of 80%+
+favs, one/day; first ticket 49ers+Bills+Bengals+Celtics at 60.4c,
+true ~56%), and Dumb 72-83 3pt after Tim noticed Kalshi sits ~2.x
+points over fair. Disciplined sports lanes still zero trades —
+pregame prices are efficient; flat line is the finding.
+
+### Downtime log (started Dec 30)
+Rule: every runtime restart/downtime gets logged here with time and
+any position whose exit rule was delayed by it. Contaminated trades
+stay in results (real systems have downtime) but are flagged so
+analysis can exclude them.
+- Dec 30 ~5:20pm CT: restart interrupted crypto+sports; no dup trades.
+- Dec 30 ~6:16pm CT: restart; relaunched, state intact.
+- Dec 30 ~7:21pm CT: restart killed crypto, sports, dashboard loop
+  (~15-35 min down). Open positions at the time rode through;
+  exits may have been delayed. Watchdog cron added (15-min checks,
+  silent auto-restart) after Tim asked for a failsafe.
+- Dec 30 9:01pm CT: watchdog found dashboard deploy loop down (crypto+sports running, state files valid); restarted loop. No exit rules delayed — open crypto (XRP/BTC/SOL 9:15pm windows) and sports positions remained under their running bots.
+- Dec 30 9:47pm CT: dashboard loop was killed again (SIGTERM) after the 9:01pm restart; relaunched detached (setsid/nohup). Crypto+sports stayed up throughout, state files valid, no exit rules delayed.
+
+### Dec 30 night — Trend Rider (regime filter)
+Tim asked why everything is winning (trending market? predictable?)
+and proposed a bot that avoids repeated whipsaw hurt and sticks to
+trends. Spawned Trend Rider: identical to Follow (control) plus a
+regime filter — only trades when the last hour's efficiency ratio
+(|net move| / total path) >= 0.35. One variable changed vs Follow.
+Standings at spawn: Follow+Hold $133, Momentum Exit $118, Follow
+$116, Momentum Quick $110, Quick Exit $109, Momentum Smart $106;
+longshots still red. ~70 calibration samples.
+- Dec 30 ~8:36pm CT: restart killed crypto, sports, dashboard loop. Relaunched manually; watchdog had not yet caught it. Follow+Hold settled to $140.91 before the restart.
+
+### Dec 30 ~9:10-9:52pm CT — Kalshi feed outage + retry change
+Kalshi public feed refused connections (remote-end-closed) from ~9:10pm;
+crypto lanes blind, nothing open, no positions harmed. Retry pause
+raised 20s -> 60s at ~9:50pm to stop hammering. Tim's instruction:
+log it, keep experiment clean, and this window can be excluded from
+analysis if it distorts trends. Fix planned Dec 31: authenticated
+API key (free) + WebSocket stream + dynamic dashboard.
