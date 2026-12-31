@@ -1,45 +1,141 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paper Bot Lab — Live</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Bot Lab — Tim</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;color:#e8ecf4;
-background:linear-gradient(160deg,#0b1026,#141b3d 55%,#1d1140);min-height:100vh;padding:20px}
-h1{font-size:22px;margin:0 0 4px}.sub{color:#9aa7c7;font-size:13px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
-.name{font-weight:700;font-size:14px}.desc{color:#9aa7c7;font-size:11px;margin:2px 0 8px}
-.eq{font-size:26px;font-weight:800}.pos{color:#4ade80}.neg{color:#f87171}
-.meta{color:#c3cbdf;font-size:12px;margin-top:6px;line-height:1.5}
-h2{font-size:16px;margin:22px 0 10px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#e5e7eb;
+background:radial-gradient(1000px 500px at 20% -10%,#164e63,transparent),radial-gradient(900px 500px at 90% 0,#4a044e,transparent),#070b14;min-height:100vh;padding:32px}
+h1{font-size:42px;margin:0;letter-spacing:-1px}h1 span{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;color:transparent}
+.sub{color:#94a3b8;margin:6px 0 28px}h2{margin:34px 0 14px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--c);
+border-radius:16px;padding:18px;backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.lane{font-weight:800;font-size:17px}.desc{color:#94a3b8;font-size:12px;margin:2px 0 12px}
+.big{font-size:34px;font-weight:900}.meta{color:#cbd5e1;font-size:13px;margin:4px 0 12px}
+.pos{color:#34d399}.neg{color:#fb7185}
+.bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.bar div{height:100%;border-radius:99px}
+table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.04);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)}
+th{color:#94a3b8;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+.note{color:#94a3b8;font-size:13px;line-height:1.6;max-width:760px}
+.lane-card{cursor:pointer;transition:all .45s cubic-bezier(.22,1,.36,1)}
+.lane-card:hover{transform:translateY(-3px);border-color:var(--c)}
+.lane-card.expanded{grid-column:span 2;transform:scale(1.02);border-color:var(--c);
+box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--c),0 0 40px -8px var(--c)}
+.chev{float:right;color:#94a3b8;transition:transform .4s;font-size:14px}
+.lane-card.expanded .chev{transform:rotate(180deg)}
+.detail{max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s ease,margin .4s}
+.lane-card.expanded .detail{max-height:340px;opacity:1;margin-top:14px}
+.detail p{color:#cbd5e1;font-size:14px;line-height:1.65;margin:0 0 8px}
+.bigrow{display:flex;align-items:center;gap:14px}
+.miniwrap{flex:1;min-width:0}
+.mini{width:100%;height:44px;display:block;margin:6px 0 10px;border-radius:10px;background:rgba(255,255,255,.03)}
+.detail .stats{color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:640px){.lane-card.expanded{grid-column:span 1}}
+.pill{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.15);border-radius:99px;font-size:12px;color:#cbd5e1;margin-right:6px}
+#q{width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e5e7eb;margin:10px 0}
 </style></head><body>
-<h1>Paper Bot Lab — Live</h1>
-<div class="sub" id="stamp">loading…</div>
+<h1>Paper Bot <span>Lab</span></h1>
+<input id="q" placeholder="Search trades, coins, lanes…">
+<div class="sub" id="stamp">Fake money. Real math. Loading…</div>
+<span class="pill">5 coins · BTC ETH SOL XRP DOGE</span><span class="pill">Sports: NFL NBA NHL NCAAF</span><span class="pill">$5 max / trade</span><span class="pill">live · refreshes 10s</span>
 <h2>Crypto lanes</h2><div class="grid" id="crypto"></div>
 <h2>Sports lanes</h2><div class="grid" id="sports"></div>
+<h2>Recent crypto trades</h2>
+<table><tr><th>Time UTC</th><th>Lane</th><th>Coin</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rc"></tbody></table>
+<h2>Recent sports trades</h2>
+<table><tr><th>Time UTC</th><th>Lane</th><th></th><th>Event</th><th></th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rs"></tbody></table>
+<h2>Lab rules</h2>
+<p class="note">Never tweak a running lane — spawn a new lane and race it. Judge by calibration and closing-line value, not luck.
+Sub-50% bets only with strict math. Passing is free. Paper proof (hundreds of trades) before any real money.</p>
 <script>
 const URL_="https://unvpxhwgwyolrlovtvtf.supabase.co/rest/v1/standings?id=eq.1&select=data,updated_at";
 const KEY="sb_publishable_thPqNM43ROvilbmix3Mazg_RpniNkTa";
-const NAMES={follow:["Follow","55%+ · +20%/-40%"],follow_hold:["Follow + Hold","55%+ · hold to settle"],
-hold_92:["Hold 92","no stop · sell only 92c"],momentum_exit:["Momentum Exit","sell into spikes"],
-quick_exit:["Quick Exit","+10% cash-out"],momentum_quick:["Momentum Quick","spike or +10%"],
-momentum_smart:["Momentum Smart","sell at fair value"],longshot:["Longshot","sub-50% theory"],
-long_strict:["Longshot Strict","sub-50% · 12pt edge"],trend_rider:["Trend Rider","trend filter 0.35"],
-trend_rider_loose:["Trend Rider Loose","trend filter 0.20"]};
-function card(k,v){const n=NAMES[k]||[k.replaceAll("_"," "),""];const pl=v.equity-100;
-return `<div class="card"><div class="name">${n[0]}</div><div class="desc">${n[1]}</div>
-<div class="eq ${pl>=0?"pos":"neg"}">$${v.equity.toFixed(2)}</div>
-<div class="meta">P/L ${pl>=0?"+":""}$${pl.toFixed(2)} · wins ${v.wins}/${v.trades}<br>open ${v.open} · cash $${v.cash.toFixed(2)}</div></div>`}
+const LANES={
+ follow:["Follow","55%+ only · +20% / -40% exits","#22d3ee"],
+ longshot:["Longshot","Under 50% · 7pt edge","#f472b6"],
+ long_strict:["Longshot Strict","35-49% · 12pt edge","#a78bfa"],
+ follow_hold:["Follow + Hold","55%+ · ride to settlement","#34d399"],
+ momentum_exit:["Momentum Exit","55%+ · sell the spike","#fbbf24"],
+ quick_exit:["Quick Exit","55%+ · cash out at +10%","#38bdf8"],
+ momentum_quick:["Momentum Quick","55%+ · sell spike or +10%","#a78bfa"],
+ momentum_smart:["Momentum Smart","55%+ · sell at fair value","#f472b6"],
+ trend_rider:["Trend Rider","Follow + trend filter only","#38bdf8"],
+ trend_rider_loose:["Trend Rider Loose","Follow + loose trend filter","#7dd3fc"],
+ hold_92:["Hold 92","no stop-loss · sell only at 92c","#facc15"],
+ follow_3pt:["Follow 3pt","55%+ · 3pt edge · +20%/-40%","#38bdf8"],
+ follow_3pt_hold:["Follow 3pt Hold","55%+ · 3pt edge · hold","#4ade80"],
+ dumb_80:["Dumb 80","any 80%+ favorite · $5 · $2.50 floor","#fb923c"],
+ dumb_smart:["Dumb Smart","75-88% fav · fair price · $2.50 floor","#facc15"],
+ dumb_72_83:["Dumb 72-83","72-83% fav · fair price · $2.50 floor","#4ade80"],
+ dumb_combo:["Dumb Dumb Combo","parlay of 80%+ favorites","#e879f9"],
+ dumb_72_83_3pt:["Dumb 72-83 (3pt)","72-83% fav · within 3pts of fair","#2dd4bf"]};
+const DETAILS={
+ follow:"Only bets when the math says 55% or better AND the price is at least 7 points cheaper than fair. Sells at +20% profit or cuts at -40% loss. The disciplined baseline every other lane is judged against.",
+ longshot:"Bets the underdog side (under 50%) when it looks 7+ points too cheap. Tim's suspect: cheap longshots usually lose more than they win. Kept as the control group to prove it.",
+ long_strict:"Longshots, but only 35-49% and only when the math shows a big 12+ point edge. Tests whether strict math can rescue underdog betting.",
+ follow_hold:"Same picks as Follow, but never sells early — rides every bet to the final whistle. Tests whether cashing out helps or hurts.",
+ momentum_exit:"Same picks as Follow, but sells when the price spikes past what the math says it's worth — harvesting other people's overreaction.",
+ quick_exit:"Tim's idea: same picks, cash out fast at +10% before the dip comes. More small wins, but fees eat a bigger share of each.",
+ momentum_quick:"Tim's combo: sell the spike OR take +10%, whichever comes first. Built after watching wins dip back into losses.",
+ momentum_smart:"The grown-up Momentum Quick: sells when price reaches fair value, sells spikes instantly, and once up 10% never gives back below +5%. Buy the mispricing, sell when it's corrected.",
+ trend_rider:"Tim's regime idea: identical to Follow, but only trades when the last hour actually trended. Sits out whipsaw chop and keeps its money.",
+ trend_rider_loose:"Same regime idea, looser bar: the strict version sat out everything because real trend scores run 0.22-0.39.",
+ hold_92:"Tim Dec 31: Follow entries, no stop-loss, cash out only if the bid hits 92c. Tests whether late insurance is worth giving up 8c of upside vs Follow+Hold.",
+ follow_3pt:"Sports version of Follow with a lower bar: bets when Kalshi is just 3 points cheaper than the sportsbook.",
+ follow_3pt_hold:"Same 3-point sports picks, held to the final whistle instead of cashing out.",
+ dumb_80:"Tim's control group: bets $5 on ANY team the sportsbook calls 80%+ likely, no edge check at all. Cashes out if value falls below $2.50.",
+ dumb_smart:"Dumb-but-not-stupid: 75-88% favorites only, price within 2 points of fair — no overpaying. Same $2.50 value floor.",
+ dumb_72_83:"Tim's narrower band: 72-83% favorites, price within 2 points of fair, $2.50 value floor.",
+ dumb_combo:"Tim's parlay: bundles 3-4 big favorites into ONE ticket. All must win or it pays zero.",
+ dumb_72_83_3pt:"Tim noticed Kalshi prices favorites ~2.x points over fair, so this lane allows up to 3 points over. Races the strict 2-point version."};
+let expanded=new Set();
+function spark(pts,color){const w=180,h=44;if(!pts||pts.length<2)pts=[100,100];
+ const lo=Math.min(...pts,100),hi=Math.max(...pts,100),rng=(hi-lo)||1,step=w/(pts.length-1);
+ const xy=pts.map((p,i)=>`${(i*step).toFixed(1)},${(h-5-(p-lo)/rng*(h-10)).toFixed(1)}`).join(" ");
+ const y100=h-5-(100-lo)/rng*(h-10);
+ return `<svg class="mini" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+ <polygon points="0,${h} ${xy} ${w},${h}" fill="${color}" opacity="0.14"/>
+ <line x1="0" y1="${y100.toFixed(1)}" x2="${w}" y2="${y100.toFixed(1)}" stroke="#475569" stroke-dasharray="4 4"/>
+ <polyline points="${xy}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function card(k,v,series){const m=LANES[k]||[k,"","#94a3b8"];const pnl=v.equity-100;
+ const cls=pnl>=0?"pos":"neg";const wr=v.trades?`${v.wins}/${v.trades}`:"—";
+ return `<div class="card lane-card ${expanded.has(k)?"expanded":""}" data-lane="${k}" style="--c:${m[2]}"
+  onclick="toggleLane('${k}')">
+  <div class="lane">${m[0]} <span class="chev">▾</span></div><div class="desc">${m[1]}</div>
+  <div class="bigrow"><div class="big ${cls}">$${v.equity.toFixed(2)}</div>
+  <div class="miniwrap">${spark(series[k],m[2])}</div></div>
+  <div class="meta"><span class="${cls}">${pnl>=0?"+":""}${pnl.toFixed(2)}</span> · wins ${wr} · open ${v.open}</div>
+  <div class="bar"><div style="width:${Math.max(0,Math.min(100,v.equity))}%;background:${m[2]}"></div></div>
+  <div class="detail"><p>${DETAILS[k]||""}</p>
+  <p class="stats">Started $100 fake · max $5/trade · ${v.trades} trades · ${v.wins} wins · ${v.open} open now</p></div></div>`}
+function toggleLane(k){expanded.has(k)?expanded.delete(k):expanded.add(k);
+ document.querySelector(`[data-lane="${k}"]`).classList.toggle("expanded")}
+function tradeRows(rows){if(!rows||!rows.length)return `<tr><td colspan=7>No trades yet — passing is free.</td></tr>`;
+ return rows.map(r=>{const pnl=r.pnl?parseFloat(r.pnl):null;
+  const cls=pnl===null?"":(pnl>0?"pos":"neg");
+  const price=Math.round(r.price*100);let move;
+  if(r.event==="enter")move=`bought ${price}¢`;
+  else if(r.event==="settled")move=r.entry?`${Math.round(r.entry*100)}¢ → settled ${price}¢`:`settled ${price}¢`;
+  else move=r.entry?`${Math.round(r.entry*100)}¢ → sold ${price}¢`:`sold ${price}¢`;
+  return `<tr><td>${r.time}</td><td>${r.variant}</td><td>${r.coin}</td><td>${r.event}</td>
+  <td>${r.side}</td><td><b>${move}</b></td><td class="${cls}">${pnl===null?"—":(pnl>=0?"+":"")+pnl.toFixed(2)}</td></tr>`}).join("")}
 async function refresh(){
- try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();
- const d=rows[0].data;
- document.getElementById("stamp").textContent=
-  "live · updated "+new Date(rows[0].updated_at).toLocaleTimeString()+" · paper money only";
- for(const sec of ["crypto","sports"]){
-  const lanes=Object.entries(d[sec]||{}).sort((a,b)=>b[1].equity-a[1].equity);
-  document.getElementById(sec).innerHTML=lanes.map(([k,v])=>card(k,v)).join("");}
- }catch(e){document.getElementById("stamp").textContent="reconnecting…";}
-}
+ try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();const d=rows[0].data;
+  document.getElementById("stamp").textContent=
+   "Fake money. Real math. Live · updated "+new Date(rows[0].updated_at).toLocaleTimeString();
+  for(const sec of ["crypto","sports"]){
+   document.getElementById(sec).innerHTML=
+    Object.keys(LANES).filter(k=>d[sec]&&d[sec][k]).map(k=>card(k,d[sec][k],d.series||{})).join("");}
+  document.getElementById("rc").innerHTML=tradeRows(d.recent_crypto);
+  document.getElementById("rs").innerHTML=tradeRows(d.recent_sports);
+  applySearch();
+ }catch(e){document.getElementById("stamp").textContent="reconnecting…";}}
+function applySearch(){const s=document.getElementById("q").value.trim().toLowerCase();
+ document.querySelectorAll("table tr").forEach(tr=>{if(tr.querySelector("th"))return;
+  const hit=!s||tr.textContent.toLowerCase().includes(s);
+  tr.style.display=hit?"":"none";
+  tr.style.background=(s&&hit)?"rgba(34,211,238,.18)":"";});}
+document.getElementById("q").addEventListener("input",applySearch);
 refresh();setInterval(refresh,10000);
 </script></body></html>
