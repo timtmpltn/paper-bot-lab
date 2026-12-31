@@ -38,6 +38,9 @@ VARIANTS = {
     "trend_rider": dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=1.20, sl=0.60, trend_min=0.35),
     # Tim Dec 30: 0.35 sat out everything (live scores 0.22-0.39); looser lane
     "trend_rider_loose": dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=1.20, sl=0.60, trend_min=0.20),
+    # Hold 92 (Tim Dec 31): Follow entries, NO stop-loss, sell only at 92c bid.
+    # Tests whether late insurance is worth giving up 8c of upside.
+    "hold_92": dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, lock=0.92),
 }
 _vol = {}
 _trend = {}
@@ -200,7 +203,8 @@ def step(state):
                     fair_hit = bid >= probs[pos["side"]] - 0.02 and bid > pos["price"] * 1.03
                     trail_hit = pos["peak"] >= pos["price"] * 1.10 and bid <= pos["price"] * 1.05
                     smart_hit = fair_hit or trail_hit
-                if smart_hit or fade_hit or (cfg["sl"] and bid <= pos["price"] * cfg["sl"]) or (cfg["tp"] and bid >= pos["price"] * cfg["tp"]):
+                lock_hit = cfg.get("lock") and bid >= cfg["lock"]
+                if smart_hit or fade_hit or lock_hit or (cfg["sl"] and bid <= pos["price"] * cfg["sl"]) or (cfg["tp"] and bid >= pos["price"] * cfg["tp"]):
                     credit = round(pos["contracts"] * (bid - fee(bid)), 2)
                     close(st, name, pos, bid, credit, now, "cash_out")
                 else:
