@@ -1,31 +1,10 @@
 {
   "follow": {
-    "bankroll": 92.7,
-    "positions": [
-      {
-        "coin": "ETH",
-        "ticker": "KXETH15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.66,
-        "contracts": 7,
-        "cost": 4.73,
-        "model_p": 0.747,
-        "edge": 0.071
-      },
-      {
-        "coin": "XRP",
-        "ticker": "KXXRP15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.58,
-        "contracts": 8,
-        "cost": 4.78,
-        "model_p": 0.68,
-        "edge": 0.083
-      }
-    ],
-    "trades": 78,
-    "wins": 56,
-    "pnl": 2.21,
+    "bankroll": 107.7,
+    "positions": [],
+    "trades": 80,
+    "wins": 58,
+    "pnl": 7.7,
     "entered": [
       "KXBTC15M-26DEC301715-15",
       "KXDOGE15M-26DEC301730-30",
@@ -108,22 +87,11 @@
     ]
   },
   "longshot": {
-    "bankroll": 20.87,
-    "positions": [
-      {
-        "coin": "DOGE",
-        "ticker": "KXDOGE15M-26DEC311400-00",
-        "side": "yes",
-        "price": 0.28,
-        "contracts": 17,
-        "cost": 5.0,
-        "model_p": 0.392,
-        "edge": 0.098
-      }
-    ],
-    "trades": 64,
-    "wins": 25,
-    "pnl": -74.13,
+    "bankroll": 10.85,
+    "positions": [],
+    "trades": 75,
+    "wins": 29,
+    "pnl": -89.15,
     "entered": [
       "KXBTC15M-26DEC301630-30",
       "KXDOGE15M-26DEC301715-15",
@@ -188,15 +156,25 @@
       "KXDOGE15M-26DEC311230-30",
       "KXSOL15M-26DEC311345-45",
       "KXBTC15M-26DEC311345-45",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXBTC15M-26DEC311530-30",
+      "KXSOL15M-26DEC311530-30",
+      "KXXRP15M-26DEC311530-30",
+      "KXETH15M-26DEC311530-30",
+      "KXDOGE15M-26DEC311530-30",
+      "KXSOL15M-26DEC311545-45",
+      "KXBTC15M-26DEC311545-45",
+      "KXETH15M-26DEC311545-45",
+      "KXXRP15M-26DEC311545-45",
+      "KXDOGE15M-26DEC311545-45"
     ]
   },
   "long_strict": {
-    "bankroll": 34.93,
+    "bankroll": 34.21,
     "positions": [],
-    "trades": 37,
-    "wins": 11,
-    "pnl": -65.07,
+    "trades": 45,
+    "wins": 16,
+    "pnl": -65.79,
     "entered": [
       "KXBTC15M-26DEC301615-15",
       "KXDOGE15M-26DEC301715-15",
@@ -234,46 +212,23 @@
       "KXDOGE15M-26DEC310300-00",
       "KXBTC15M-26DEC310300-00",
       "KXDOGE15M-26DEC310815-15",
-      "KXBTC15M-26DEC311345-45"
+      "KXBTC15M-26DEC311345-45",
+      "KXBTC15M-26DEC311530-30",
+      "KXSOL15M-26DEC311530-30",
+      "KXXRP15M-26DEC311530-30",
+      "KXDOGE15M-26DEC311530-30",
+      "KXSOL15M-26DEC311545-45",
+      "KXXRP15M-26DEC311545-45",
+      "KXDOGE15M-26DEC311545-45",
+      "KXBTC15M-26DEC311545-45"
     ]
   },
   "follow_hold": {
-    "bankroll": 133.59,
-    "positions": [
-      {
-        "coin": "ETH",
-        "ticker": "KXETH15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.66,
-        "contracts": 7,
-        "cost": 4.73,
-        "model_p": 0.747,
-        "edge": 0.071
-      },
-      {
-        "coin": "XRP",
-        "ticker": "KXXRP15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.58,
-        "contracts": 8,
-        "cost": 4.78,
-        "model_p": 0.68,
-        "edge": 0.083
-      },
-      {
-        "coin": "DOGE",
-        "ticker": "KXDOGE15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.59,
-        "contracts": 8,
-        "cost": 4.86,
-        "model_p": 0.7,
-        "edge": 0.093
-      }
-    ],
-    "trades": 77,
-    "wins": 60,
-    "pnl": 47.96,
+    "bankroll": 156.59,
+    "positions": [],
+    "trades": 80,
+    "wins": 63,
+    "pnl": 56.59,
     "entered": [
       "KXBTC15M-26DEC301715-15",
       "KXDOGE15M-26DEC301730-30",
@@ -356,32 +311,11 @@
     ]
   },
   "momentum_exit": {
-    "bankroll": 103.77,
-    "positions": [
-      {
-        "coin": "ETH",
-        "ticker": "KXETH15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.66,
-        "contracts": 7,
-        "cost": 4.73,
-        "model_p": 0.747,
-        "edge": 0.071
-      },
-      {
-        "coin": "XRP",
-        "ticker": "KXXRP15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.58,
-        "contracts": 8,
-        "cost": 4.78,
-        "model_p": 0.68,
-        "edge": 0.083
-      }
-    ],
-    "trades": 75,
-    "wins": 52,
-    "pnl": 13.28,
+    "bankroll": 118.77,
+    "positions": [],
+    "trades": 77,
+    "wins": 54,
+    "pnl": 18.77,
     "entered": [
       "KXDOGE15M-26DEC301730-30",
       "KXBTC15M-26DEC301730-30",
@@ -463,22 +397,11 @@
     ]
   },
   "quick_exit": {
-    "bankroll": 85.79,
-    "positions": [
-      {
-        "coin": "XRP",
-        "ticker": "KXXRP15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.58,
-        "contracts": 8,
-        "cost": 4.78,
-        "model_p": 0.68,
-        "edge": 0.083
-      }
-    ],
-    "trades": 55,
-    "wins": 41,
-    "pnl": -9.43,
+    "bankroll": 93.79,
+    "positions": [],
+    "trades": 56,
+    "wins": 42,
+    "pnl": -6.21,
     "entered": [
       "KXBTC15M-26DEC301930-30",
       "KXETH15M-26DEC301930-30",
@@ -539,22 +462,11 @@
     ]
   },
   "momentum_quick": {
-    "bankroll": 86.83,
-    "positions": [
-      {
-        "coin": "XRP",
-        "ticker": "KXXRP15M-26DEC311400-00",
-        "side": "no",
-        "price": 0.58,
-        "contracts": 8,
-        "cost": 4.78,
-        "model_p": 0.68,
-        "edge": 0.083
-      }
-    ],
-    "trades": 55,
-    "wins": 41,
-    "pnl": -8.39,
+    "bankroll": 94.83,
+    "positions": [],
+    "trades": 56,
+    "wins": 42,
+    "pnl": -5.17,
     "entered": [
       "KXBTC15M-26DEC301930-30",
       "KXETH15M-26DEC301930-30",
@@ -695,5 +607,13 @@
       "KXSOL15M-26DEC311215-15",
       "KXBTC15M-26DEC311215-15"
     ]
+  },
+  "hold_92": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
   }
 }
