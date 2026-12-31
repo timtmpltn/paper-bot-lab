@@ -96,7 +96,8 @@ def kalshi_games():
     out = []
     for _sport, _league, series in LEAGUES:
         try:
-            data = get(f"{KALSHI}/markets?series_ticker={series}&status=open&limit=100")
+            from kalshi_auth import signed_get
+            data = signed_get(f"/trade-api/v2/markets?series_ticker={series}&status=open&limit=100")
         except Exception as e:
             print(f"kalshi {series} error {e}", flush=True)
             continue
@@ -147,7 +148,8 @@ def step(state):
                 results = []
                 for leg in pos.get("legs", []):
                     try:
-                        results.append((get(f"{KALSHI}/markets/{leg}")["market"].get("result") or "").lower())
+                        from kalshi_auth import signed_get
+                        results.append((signed_get(f"/trade-api/v2/markets/{leg}")["market"].get("result") or "").lower())
                     except Exception:
                         results.append("")
                     time.sleep(0.5)
@@ -168,7 +170,8 @@ def step(state):
                      "bankroll": st["bankroll"]})
                 continue
             try:
-                m = get(f"{KALSHI}/markets/{pos['ticker']}")["market"]
+                from kalshi_auth import signed_get
+                m = signed_get(f"/trade-api/v2/markets/{pos['ticker']}")["market"]
             except Exception:
                 still.append(pos)
                 continue
