@@ -1,0 +1,50 @@
+{
+  "follow": {
+    "bankroll": 96.76,
+    "position": {
+      "ticker": "KXBTC15M-26DEC301715-15",
+      "side": "yes",
+      "price": 0.6,
+      "contracts": 8,
+      "cost": 4.93,
+      "model_p": 0.698,
+      "edge": 0.081
+    },
+    "trades": 2,
+    "wins": 2,
+    "pnl": 1.69,
+    "last_entry_ticker": "KXBTC15M-26DEC301715-15"
+  },
+  "longshot": {
+    "bankroll": 98.1,
+    "position": null,
+    "trades": 2,
+    "wins": 1,
+    "pnl": -1.9,
+    "last_entry_ticker": "KXBTC15M-26DEC301630-30"
+  },
+  "long_strict": {
+    "bankroll": 101.58,
+    "position": null,
+    "trades": 1,
+    "wins": 1,
+    "pnl": 1.58,
+    "last_entry_ticker": "KXBTC15M-26DEC301615-15"
+  },
+  "follow_hold": {
+    "bankroll": 97.74,
+    "position": {
+      "ticker": "KXBTC15M-26DEC301715-15",
+      "side": "yes",
+      "price": 0.6,
+      "contracts": 8,
+      "cost": 4.93,
+      "model_p": 0.698,
+      "edge": 0.081
+    },
+    "trades": 2,
+    "wins": 2,
+    "pnl": 2.67,
+    "last_entry_ticker": "KXBTC15M-26DEC301715-15"
+  }
+}
