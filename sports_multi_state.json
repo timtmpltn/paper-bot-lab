@@ -1,0 +1,239 @@
+{
+  "follow": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
+  },
+  "longshot": {
+    "bankroll": 95.24,
+    "positions": [
+      {
+        "ticker": "KXNHLGAME-27JAN02CGYWPG-CGY",
+        "label": "Calgary (Winnipeg Jets at Calgary Flames)",
+        "price": 0.38,
+        "contracts": 12,
+        "cost": 4.76,
+        "fair": 0.449,
+        "edge": 0.052
+      }
+    ],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": [
+      "KXNHLGAME-27JAN02CGYWPG"
+    ]
+  },
+  "long_strict": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
+  },
+  "follow_hold": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
+  },
+  "follow_3pt": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
+  },
+  "follow_3pt_hold": {
+    "bankroll": 100.0,
+    "positions": [],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": []
+  },
+  "dumb_80": {
+    "bankroll": 82.72,
+    "positions": [
+      {
+        "ticker": "KXNFLGAME-27JAN03PHISF-SF",
+        "label": "San Francisco (Philadelphia Eagles at San Francisco 49ers)",
+        "price": 0.93,
+        "contracts": 5,
+        "cost": 4.67,
+        "fair": 0.91,
+        "edge": -0.024
+      },
+      {
+        "ticker": "KXNFLGAME-27JAN03BUFMIA-BUF",
+        "label": "Buffalo (Buffalo Bills at Miami Dolphins)",
+        "price": 0.92,
+        "contracts": 5,
+        "cost": 4.63,
+        "fair": 0.905,
+        "edge": -0.02
+      },
+      {
+        "ticker": "KXNFLGAME-26DEC31BALCIN-CIN",
+        "label": "Cincinnati (Baltimore Ravens at Cincinnati Bengals)",
+        "price": 0.84,
+        "contracts": 5,
+        "cost": 4.25,
+        "fair": 0.82,
+        "edge": -0.029
+      },
+      {
+        "ticker": "KXNCAAFGAME-27JAN01BYUUGA-UGA",
+        "label": "Georgia (BYU Cougars at Georgia Bulldogs)",
+        "price": 0.88,
+        "contracts": 5,
+        "cost": 4.44,
+        "fair": 0.863,
+        "edge": -0.024
+      }
+    ],
+    "trades": 1,
+    "wins": 1,
+    "pnl": 0.71,
+    "entered": [
+      "KXNFLGAME-27JAN03PHISF",
+      "KXNFLGAME-27JAN03BUFMIA",
+      "KXNFLGAME-26DEC31BALCIN",
+      "KXNBAGAME-26DEC30BOSCHI",
+      "KXNCAAFGAME-27JAN01BYUUGA"
+    ]
+  },
+  "dumb_smart": {
+    "bankroll": 95.75,
+    "positions": [
+      {
+        "ticker": "KXNFLGAME-26DEC31BALCIN-CIN",
+        "label": "Cincinnati (Baltimore Ravens at Cincinnati Bengals)",
+        "price": 0.84,
+        "contracts": 5,
+        "cost": 4.25,
+        "fair": 0.83,
+        "edge": -0.019
+      }
+    ],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": [
+      "KXNFLGAME-26DEC31BALCIN"
+    ]
+  },
+  "dumb_72_83": {
+    "bankroll": 91.35,
+    "positions": [
+      {
+        "ticker": "KXNFLGAME-26DEC31BALCIN-CIN",
+        "label": "Cincinnati (Baltimore Ravens at Cincinnati Bengals)",
+        "price": 0.84,
+        "contracts": 5,
+        "cost": 4.25,
+        "fair": 0.83,
+        "edge": -0.02
+      },
+      {
+        "ticker": "KXNFLGAME-27JAN03INDCLE-CLE",
+        "label": "Cleveland (Indianapolis Colts at Cleveland Browns)",
+        "price": 0.72,
+        "contracts": 6,
+        "cost": 4.4,
+        "fair": 0.721,
+        "edge": -0.013
+      }
+    ],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": [
+      "KXNFLGAME-26DEC31BALCIN",
+      "KXNFLGAME-27JAN03INDCLE"
+    ]
+  },
+  "dumb_combo": {
+    "bankroll": 95.04,
+    "positions": [
+      {
+        "ticker": "COMBO-2026-12-31",
+        "label": "San Francisco + Buffalo + Cincinnati + Boston",
+        "price": 0.604,
+        "contracts": 8,
+        "cost": 4.96,
+        "legs": [
+          "KXNFLGAME-27JAN03PHISF-SF",
+          "KXNFLGAME-27JAN03BUFMIA-BUF",
+          "KXNFLGAME-26DEC31BALCIN-CIN",
+          "KXNBAGAME-26DEC30BOSCHI-BOS"
+        ],
+        "fair": 0.556,
+        "edge": 0
+      }
+    ],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": [
+      "2026-12-31"
+    ]
+  },
+  "dumb_72_83_3pt": {
+    "bankroll": 81.4,
+    "positions": [
+      {
+        "ticker": "KXNFLGAME-27JAN02WASJAC-JAC",
+        "label": "Jacksonville (Washington Commanders at Jacksonville Jaguars)",
+        "price": 0.74,
+        "contracts": 6,
+        "cost": 4.52,
+        "fair": 0.727,
+        "edge": -0.026
+      },
+      {
+        "ticker": "KXNCAAFGAME-27JAN01IOWAND-ND",
+        "label": "Notre Dame (Iowa Hawkeyes at Notre Dame Fighting Irish)",
+        "price": 0.78,
+        "contracts": 6,
+        "cost": 4.75,
+        "fair": 0.766,
+        "edge": -0.026
+      },
+      {
+        "ticker": "KXNCAAFGAME-27JAN02OHIONDSU-NDSU",
+        "label": "North Dakota St. (Ohio Bobcats at North Dakota State Bison)",
+        "price": 0.78,
+        "contracts": 6,
+        "cost": 4.75,
+        "fair": 0.766,
+        "edge": -0.026
+      },
+      {
+        "ticker": "KXNCAAFGAME-26DEC31SMUUCLA-UCLA",
+        "label": "UCLA (SMU Mustangs at UCLA Bruins)",
+        "price": 0.75,
+        "contracts": 6,
+        "cost": 4.58,
+        "fair": 0.734,
+        "edge": -0.03
+      }
+    ],
+    "trades": 0,
+    "wins": 0,
+    "pnl": 0.0,
+    "entered": [
+      "KXNFLGAME-27JAN02WASJAC",
+      "KXNCAAFGAME-27JAN01IOWAND",
+      "KXNCAAFGAME-27JAN02OHIONDSU",
+      "KXNCAAFGAME-26DEC31SMUUCLA"
+    ]
+  }
+}
