@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Bot Lab — Live</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#e8ecf4;
+background:linear-gradient(160deg,#0b1026,#141b3d 55%,#1d1140);min-height:100vh;padding:20px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#9aa7c7;font-size:13px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
+.name{font-weight:700;font-size:14px}.desc{color:#9aa7c7;font-size:11px;margin:2px 0 8px}
+.eq{font-size:26px;font-weight:800}.pos{color:#4ade80}.neg{color:#f87171}
+.meta{color:#c3cbdf;font-size:12px;margin-top:6px;line-height:1.5}
+h2{font-size:16px;margin:22px 0 10px}
+</style></head><body>
+<h1>Paper Bot Lab — Live</h1>
+<div class="sub" id="stamp">loading…</div>
+<h2>Crypto lanes</h2><div class="grid" id="crypto"></div>
+<h2>Sports lanes</h2><div class="grid" id="sports"></div>
+<script>
+const URL_="https://unvpxhwgwyolrlovtvtf.supabase.co/rest/v1/standings?id=eq.1&select=data,updated_at";
+const KEY="sb_publishable_thPqNM43ROvilbmix3Mazg_RpniNkTa";
+const NAMES={follow:["Follow","55%+ · +20%/-40%"],follow_hold:["Follow + Hold","55%+ · hold to settle"],
+hold_92:["Hold 92","no stop · sell only 92c"],momentum_exit:["Momentum Exit","sell into spikes"],
+quick_exit:["Quick Exit","+10% cash-out"],momentum_quick:["Momentum Quick","spike or +10%"],
+momentum_smart:["Momentum Smart","sell at fair value"],longshot:["Longshot","sub-50% theory"],
+long_strict:["Longshot Strict","sub-50% · 12pt edge"],trend_rider:["Trend Rider","trend filter 0.35"],
+trend_rider_loose:["Trend Rider Loose","trend filter 0.20"]};
+function card(k,v){const n=NAMES[k]||[k.replaceAll("_"," "),""];const pl=v.equity-100;
+return `<div class="card"><div class="name">${n[0]}</div><div class="desc">${n[1]}</div>
+<div class="eq ${pl>=0?"pos":"neg"}">$${v.equity.toFixed(2)}</div>
+<div class="meta">P/L ${pl>=0?"+":""}$${pl.toFixed(2)} · wins ${v.wins}/${v.trades}<br>open ${v.open} · cash $${v.cash.toFixed(2)}</div></div>`}
+async function refresh(){
+ try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();
+ const d=rows[0].data;
+ document.getElementById("stamp").textContent=
+  "live · updated "+new Date(rows[0].updated_at).toLocaleTimeString()+" · paper money only";
+ for(const sec of ["crypto","sports"]){
+  const lanes=Object.entries(d[sec]||{}).sort((a,b)=>b[1].equity-a[1].equity);
+  document.getElementById(sec).innerHTML=lanes.map(([k,v])=>card(k,v)).join("");}
+ }catch(e){document.getElementById("stamp").textContent="reconnecting…";}
+}
+refresh();setInterval(refresh,10000);
+</script></body></html>
