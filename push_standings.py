@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Push live standings JSON to Supabase every 60s (dynamic dashboard feed).
+Publishable key is public by design; RLS allows anon upsert on standings only.
+"""
+import json, os, time, urllib.request
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+URL = "https://unvpxhwgwyolrlovtvtf.supabase.co/rest/v1/standings"
+KEY = "sb_publishable_thPqNM43ROvilbmix3Mazg_RpniNkTa"
+
+def snapshot():
+    out = {"generated_at": datetime.now(timezone.utc).isoformat(), "crypto": {}, "sports": {}}
+    for name, fname in (("crypto", "crypto_multi_state.json"), ("sports", "sports_multi_state.json")):
+        try:
+            state = json.load(open(os.path.join(HERE, fname)))
+        except Exception:
+            continue
+        for lane, v in state.items():
+            equity = v["bankroll"] + sum(p.get("cost", 0) for p in v.get("positions", []))
+            out[name][lane] = {
+                "equity": round(equity, 2), "cash": round(v["bankroll"], 2),
+                "wins": v.get("wins", 0), "trades": v.get("trades", 0),
+                "open": len(v.get("positions", [])),
+                "positions": v.get("positions", []),
+            }
+    return out
+
+def push():
+    body = json.dumps([{"id": 1, "data": snapshot(),
+                        "updated_at": datetime.now(timezone.utc).isoformat()}]).encode()
+    req = urllib.request.Request(URL, data=body, method="POST", headers={
+        "apikey": KEY, "Authorization": f"Bearer {KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates",
+    })
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.status
+
+if __name__ == "__main__":
+    while True:
+        try:
+            print("pushed", push(), flush=True)
+        except Exception as e:
+            print("push error:", e, flush=True)
+        time.sleep(60)
