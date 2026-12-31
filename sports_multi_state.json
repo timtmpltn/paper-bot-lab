@@ -111,7 +111,7 @@
     ]
   },
   "dumb_smart": {
-    "bankroll": 95.75,
+    "bankroll": 91.0,
     "positions": [
       {
         "ticker": "KXNFLGAME-26DEC31BALCIN-CIN",
@@ -121,17 +121,27 @@
         "cost": 4.25,
         "fair": 0.83,
         "edge": -0.019
+      },
+      {
+        "ticker": "KXNFLGAME-27JAN02KCLAC-KC",
+        "label": "Kansas City (Kansas City Chiefs at Los Angeles Chargers)",
+        "price": 0.78,
+        "contracts": 6,
+        "cost": 4.75,
+        "fair": 0.774,
+        "edge": -0.018
       }
     ],
     "trades": 0,
     "wins": 0,
     "pnl": 0.0,
     "entered": [
-      "KXNFLGAME-26DEC31BALCIN"
+      "KXNFLGAME-26DEC31BALCIN",
+      "KXNFLGAME-27JAN02KCLAC"
     ]
   },
   "dumb_72_83": {
-    "bankroll": 91.35,
+    "bankroll": 86.6,
     "positions": [
       {
         "ticker": "KXNFLGAME-26DEC31BALCIN-CIN",
@@ -150,6 +160,15 @@
         "cost": 4.4,
         "fair": 0.721,
         "edge": -0.013
+      },
+      {
+        "ticker": "KXNFLGAME-27JAN02KCLAC-KC",
+        "label": "Kansas City (Kansas City Chiefs at Los Angeles Chargers)",
+        "price": 0.78,
+        "contracts": 6,
+        "cost": 4.75,
+        "fair": 0.774,
+        "edge": -0.018
       }
     ],
     "trades": 0,
@@ -157,7 +176,8 @@
     "pnl": 0.0,
     "entered": [
       "KXNFLGAME-26DEC31BALCIN",
-      "KXNFLGAME-27JAN03INDCLE"
+      "KXNFLGAME-27JAN03INDCLE",
+      "KXNFLGAME-27JAN02KCLAC"
     ]
   },
   "dumb_combo": {
@@ -187,7 +207,7 @@
     ]
   },
   "dumb_72_83_3pt": {
-    "bankroll": 81.4,
+    "bankroll": 82.65,
     "positions": [
       {
         "ticker": "KXNFLGAME-27JAN02WASJAC-JAC",
@@ -217,23 +237,24 @@
         "edge": -0.026
       },
       {
-        "ticker": "KXNCAAFGAME-26DEC31SMUUCLA-UCLA",
-        "label": "UCLA (SMU Mustangs at UCLA Bruins)",
-        "price": 0.75,
+        "ticker": "KXNFLGAME-27JAN02KCLAC-KC",
+        "label": "Kansas City (Kansas City Chiefs at Los Angeles Chargers)",
+        "price": 0.78,
         "contracts": 6,
-        "cost": 4.58,
-        "fair": 0.734,
-        "edge": -0.03
+        "cost": 4.75,
+        "fair": 0.773,
+        "edge": -0.019
       }
     ],
-    "trades": 0,
-    "wins": 0,
-    "pnl": 0.0,
+    "trades": 1,
+    "wins": 1,
+    "pnl": 1.42,
     "entered": [
       "KXNFLGAME-27JAN02WASJAC",
       "KXNCAAFGAME-27JAN01IOWAND",
       "KXNCAAFGAME-27JAN02OHIONDSU",
-      "KXNCAAFGAME-26DEC31SMUUCLA"
+      "KXNCAAFGAME-26DEC31SMUUCLA",
+      "KXNFLGAME-27JAN02KCLAC"
     ]
   }
 }
