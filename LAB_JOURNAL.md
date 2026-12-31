@@ -145,6 +145,7 @@ analysis can exclude them.
 - Dec 30 9:01pm CT: watchdog found dashboard deploy loop down (crypto+sports running, state files valid); restarted loop. No exit rules delayed — open crypto (XRP/BTC/SOL 9:15pm windows) and sports positions remained under their running bots.
 - Dec 30 9:47pm CT: dashboard loop was killed again (SIGTERM) after the 9:01pm restart; relaunched detached (setsid/nohup). Crypto+sports stayed up throughout, state files valid, no exit rules delayed.
 - Dec 31 2:16pm CT: watchdog found queued restarts completing — crypto up 2:16pm, sports up 2:17pm, state files valid and updating. Cancelled a second queued crypto restart (2:08pm wrapper, would have duplicated crypto ~2:18pm). Sports' 13 open positions rode through the gap; exit checks may have been delayed until 2:17pm.
+- Dec 31 2:47pm CT: watchdog found crypto (up 2:41pm) and sports running, but TWO sports instances (2:17pm old-code + 2:42pm new-code) racing the same state file. Removed the older 2:17pm instance before its next scan; single crypto + single sports remain, both state files valid JSON, no downtime gap, so no exit rules delayed.
 
 ### Dec 30 night — Trend Rider (regime filter)
 Tim asked why everything is winning (trending market? predictable?)
