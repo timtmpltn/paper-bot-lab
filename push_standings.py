@@ -2,7 +2,7 @@
 """Push live standings JSON to Supabase every 60s (dynamic dashboard feed).
 Publishable key is public by design; RLS allows anon upsert on standings only.
 """
-import json, os, time, urllib.request
+import csv, json, os, time, urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +24,36 @@ def snapshot():
                 "open": len(v.get("positions", [])),
                 "positions": v.get("positions", []),
             }
+    out["recent_crypto"] = recent("crypto_multi_log.csv")
+    out["recent_sports"] = recent("sports_multi_log.csv")
+    out["series"] = {**series("crypto_multi_log.csv"), **series("sports_multi_log.csv")}
+    return out
+
+def recent(fname, limit=25):
+    p = os.path.join(HERE, fname)
+    if not os.path.exists(p): return []
+    rows = list(csv.DictReader(open(p)))
+    entries = {}
+    for r in rows:
+        if r["event"] == "enter":
+            entries[(r["variant"], r["ticker"])] = float(r["price"])
+    out = []
+    for r in reversed(rows[-limit:]):
+        e = entries.get((r["variant"], r["ticker"]))
+        out.append({"time": r["time"][11:19], "variant": r["variant"],
+                    "coin": r.get("coin", ""), "event": r["event"],
+                    "side": r.get("side", ""), "price": float(r["price"]),
+                    "entry": e, "pnl": r.get("pnl") or None})
+    return out
+
+def series(fname):
+    p = os.path.join(HERE, fname)
+    if not os.path.exists(p): return {}
+    out = {}
+    for r in csv.DictReader(open(p)):
+        if r.get("pnl"):
+            s = out.setdefault(r["variant"], [100.0])
+            s.append(round(s[-1] + float(r["pnl"]), 2))
     return out
 
 def push():
