@@ -1,10 +1,10 @@
 {
   "follow": {
-    "bankroll": 107.7,
+    "bankroll": 103.89,
     "positions": [],
-    "trades": 80,
+    "trades": 81,
     "wins": 58,
-    "pnl": 7.7,
+    "pnl": 3.89,
     "entered": [
       "KXBTC15M-26DEC301715-15",
       "KXDOGE15M-26DEC301730-30",
@@ -83,7 +83,8 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "longshot": {
@@ -181,11 +182,11 @@
     ]
   },
   "long_strict": {
-    "bankroll": 26.86,
+    "bankroll": 29.72,
     "positions": [],
-    "trades": 76,
-    "wins": 32,
-    "pnl": -73.14,
+    "trades": 78,
+    "wins": 34,
+    "pnl": -70.28,
     "entered": [
       "KXBTC15M-26DEC301615-15",
       "KXDOGE15M-26DEC301715-15",
@@ -262,15 +263,17 @@
       "KXBTC15M-26DEC311730-30",
       "KXXRP15M-26DEC311730-30",
       "KXBTC15M-26DEC311745-45",
-      "KXETH15M-26DEC311745-45"
+      "KXETH15M-26DEC311745-45",
+      "KXXRP15M-26DEC311800-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "follow_hold": {
-    "bankroll": 156.59,
+    "bankroll": 151.73,
     "positions": [],
-    "trades": 80,
+    "trades": 81,
     "wins": 63,
-    "pnl": 56.59,
+    "pnl": 51.73,
     "entered": [
       "KXBTC15M-26DEC301715-15",
       "KXDOGE15M-26DEC301730-30",
@@ -349,15 +352,16 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "momentum_exit": {
-    "bankroll": 118.77,
+    "bankroll": 114.96,
     "positions": [],
-    "trades": 77,
+    "trades": 78,
     "wins": 54,
-    "pnl": 18.77,
+    "pnl": 14.96,
     "entered": [
       "KXDOGE15M-26DEC301730-30",
       "KXBTC15M-26DEC301730-30",
@@ -435,15 +439,16 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "quick_exit": {
-    "bankroll": 93.79,
+    "bankroll": 89.98,
     "positions": [],
-    "trades": 56,
+    "trades": 57,
     "wins": 42,
-    "pnl": -6.21,
+    "pnl": -10.02,
     "entered": [
       "KXBTC15M-26DEC301930-30",
       "KXETH15M-26DEC301930-30",
@@ -500,15 +505,16 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "momentum_quick": {
-    "bankroll": 94.83,
+    "bankroll": 91.02,
     "positions": [],
-    "trades": 56,
+    "trades": 57,
     "wins": 42,
-    "pnl": -5.17,
+    "pnl": -8.98,
     "entered": [
       "KXBTC15M-26DEC301930-30",
       "KXETH15M-26DEC301930-30",
@@ -565,15 +571,16 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "momentum_smart": {
-    "bankroll": 86.94,
+    "bankroll": 83.13,
     "positions": [],
-    "trades": 49,
+    "trades": 50,
     "wins": 31,
-    "pnl": -13.06,
+    "pnl": -16.87,
     "entered": [
       "KXBTC15M-26DEC302000-00",
       "KXETH15M-26DEC302000-00",
@@ -623,7 +630,8 @@
       "KXBTC15M-26DEC311345-45",
       "KXETH15M-26DEC311400-00",
       "KXXRP15M-26DEC311400-00",
-      "KXDOGE15M-26DEC311400-00"
+      "KXDOGE15M-26DEC311400-00",
+      "KXDOGE15M-26DEC311800-00"
     ]
   },
   "trend_rider": {
@@ -651,11 +659,13 @@
     ]
   },
   "hold_92": {
-    "bankroll": 100.0,
+    "bankroll": 95.14,
     "positions": [],
-    "trades": 0,
+    "trades": 1,
     "wins": 0,
-    "pnl": 0.0,
-    "entered": []
+    "pnl": -4.86,
+    "entered": [
+      "KXDOGE15M-26DEC311800-00"
+    ]
   }
 }
