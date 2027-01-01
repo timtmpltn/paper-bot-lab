@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Push live standings JSON to Supabase every 60s (dynamic dashboard feed).
+"""Push live standings JSON to Supabase every 15s (dynamic dashboard feed).
 Publishable key is public by design; RLS allows anon upsert on standings only.
 """
 import csv, json, os, time, urllib.request
@@ -40,9 +40,13 @@ def recent(fname, limit=25):
     out = []
     for r in reversed(rows[-limit:]):
         e = entries.get((r["variant"], r["ticker"]))
+        price = float(r["price"])
+        # old settle rows logged price 0.0 on wins; derive from pnl sign
+        if r["event"] == "settled" and r.get("pnl") and float(r["pnl"]) > 0 and price == 0:
+            price = 1.0
         out.append({"time": r["time"][11:19], "variant": r["variant"],
                     "coin": r.get("coin", ""), "event": r["event"],
-                    "side": r.get("side", ""), "price": float(r["price"]),
+                    "side": r.get("side", ""), "price": price,
                     "entry": e, "pnl": r.get("pnl") or None})
     return out
 
@@ -73,4 +77,4 @@ if __name__ == "__main__":
             print("pushed", push(), flush=True)
         except Exception as e:
             print("push error:", e, flush=True)
-        time.sleep(60)
+        time.sleep(15)
