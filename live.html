@@ -43,6 +43,21 @@ position:relative;top:1px;transition:all .25s}
 box-shadow:inset 0 3px 0 #22d3ee}
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:99px;background:#475569;margin-right:8px;vertical-align:1px}
 .tab.active .dot{background:#34d399}
+.lanebar{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--c);
+border-radius:14px;margin-bottom:12px;overflow:hidden}
+.lanebar-head{cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lanebar-head:hover{background:rgba(255,255,255,.04)}
+.lanebar-name{font-weight:800;font-size:17px}
+.lanebar-eq{font-weight:800}
+.lanebar-body{display:none;padding:0 18px 18px}
+.lanebar.open .lanebar-body{display:block}
+.lanebar .chev{float:none}
+.lanebar.open .chev{transform:rotate(180deg)}
+.biggraph{width:100%;height:auto;display:block;background:rgba(255,255,255,.03);border-radius:12px}
+.glabel{fill:#94a3b8;font-size:11px}
+.lanebar h3{margin:18px 0 8px;font-size:15px}
+.scrollx{overflow-x:auto}
+.stale{color:#fbbf24;font-weight:700}
 </style></head><body>
 <h1>Paper Bot <span>Lab</span></h1>
 <input id="q" placeholder="Search trades, coins, lanes…">
@@ -58,7 +73,9 @@ box-shadow:inset 0 3px 0 #22d3ee}
 <h2>Recent crypto trades</h2>
 <table><tr><th>Time UTC</th><th>Lane</th><th>Coin</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rc"></tbody></table>
 <h2>Recent sports trades</h2>
-<table><tr><th>Time UTC</th><th>Lane</th><th></th><th>Event</th><th></th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rs"></tbody></table>
+<table><tr><th>Time UTC</th><th>Lane</th><th>Team / market</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rs"></tbody></table>
+<h2>Crypto lane details — click a lane</h2><div id="bars-crypto"></div>
+<h2>Sports lane details — click a lane</h2><div id="bars-sports"></div>
 </div>
 <div id="tab-coin" style="display:none">
 <h2>Coin Lab — one coin per lane</h2>
@@ -67,6 +84,9 @@ Prediction logged before results: DOGE-only profits, BTC-only flat or loses — 
 price tags on thin coins, the thinnest coin wins and the thickest doesn't. If BTC-only profits too,
 the thinness theory is wrong.</p>
 <div class="grid" id="coinlab" style="margin-top:16px"></div>
+<h2>Recent Coin Lab trades</h2>
+<table><tr><th>Time UTC</th><th>Lane</th><th>Coin</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rcoin"></tbody></table>
+<h2>Coin Lab lane details — click a lane</h2><div id="bars-coin"></div>
 </div>
 <h2>Lab rules</h2>
 <p class="note">Never tweak a running lane — spawn a new lane and race it. Judge by calibration and closing-line value, not luck.
@@ -123,6 +143,10 @@ const DETAILS={
  dumb_combo:"Tim's parlay: bundles 3-4 big favorites into ONE ticket. All must win or it pays zero.",
  dumb_72_83_3pt:"Tim noticed Kalshi prices favorites ~2.x points over fair, so this lane allows up to 3 points over. Races the strict 2-point version."};
 const COIN_LANES=["coin_btc","coin_eth","coin_sol","coin_xrp","coin_doge"];
+const CRYPTO_LANES=["follow","longshot","long_strict","follow_hold","momentum_exit","quick_exit","momentum_quick","momentum_smart","trend_rider","trend_rider_loose","hold_92"];
+const SPORTS_LANES=["follow_3pt","follow_3pt_hold","dumb_80","dumb_smart","dumb_72_83","dumb_combo","dumb_72_83_3pt"];
+let openBars=new Set(); let lastData=null;
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let expanded=new Set();
 function showTab(name){
  for(const t of ["main","coin"]){
@@ -144,7 +168,7 @@ function card(k,v,series){const m=LANES[k]||[k,"","#94a3b8"];const pnl=v.equity-
   <div class="bigrow"><div class="big ${cls}">$${v.equity.toFixed(2)}</div>
   <div class="miniwrap">${spark(series[k],m[2])}</div></div>
   <div class="meta"><span class="${cls}">${pnl>=0?"+":""}${pnl.toFixed(2)}</span> · wins ${wr} · open ${v.open}</div>
-  <div class="bar"><div style="width:${Math.max(0,Math.min(100,v.equity))}%;background:${m[2]}"></div></div>
+  <div class="bar"><div style="width:${Math.max(0,Math.min(100,v.equity/2))}%;background:${m[2]}" title="bar full = $200"></div></div>
   <div class="detail"><p>${DETAILS[k]||""}</p>
   <p class="stats">Started $100 fake · max $5/trade · ${v.trades} trades · ${v.wins} wins · ${v.open} open now</p></div></div>`}
 function toggleLane(k){expanded.has(k)?expanded.delete(k):expanded.add(k);
@@ -156,27 +180,87 @@ function tradeRows(rows){if(!rows||!rows.length)return `<tr><td colspan=7>No tra
   if(r.event==="enter")move=`bought ${price}¢`;
   else if(r.event==="settled")move=r.entry?`${Math.round(r.entry*100)}¢ → settled ${price}¢`:`settled ${price}¢`;
   else move=r.entry?`${Math.round(r.entry*100)}¢ → sold ${price}¢`:`sold ${price}¢`;
-  return `<tr><td>${r.time}</td><td>${r.variant}</td><td>${r.coin}</td><td>${r.event}</td>
+  return `<tr><td>${esc(r.time)}</td><td>${esc((LANES[r.variant]||[r.variant])[0])}</td><td>${esc(r.coin||r.label||"")}</td><td>${esc(r.event)}</td>
   <td>${r.side}</td><td><b>${move}</b></td><td class="${cls}">${pnl===null?"—":(pnl>=0?"+":"")+pnl.toFixed(2)}</td></tr>`}).join("")}
+
+function bigGraph(pts,color){const w=860,hh=220,pad=44;
+ if(!pts||pts.length<2)pts=[100,100];
+ const lo=Math.min(...pts,100),hi=Math.max(...pts,100),rng=(hi-lo)||1;
+ const X=i=>pad+i*(w-pad-14)/(pts.length-1), Y=p=>hh-26-(p-lo)/rng*(hh-52);
+ const xy=pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p).toFixed(1)}`).join(" ");
+ const last=pts[pts.length-1];
+ return `<svg class="biggraph" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none">
+ <polygon points="${X(0)},${hh-26} ${xy} ${X(pts.length-1)},${hh-26}" fill="${color}" opacity="0.13"/>
+ <line x1="${pad}" y1="${Y(100).toFixed(1)}" x2="${w-14}" y2="${Y(100).toFixed(1)}" stroke="#475569" stroke-dasharray="5 5"/>
+ <text class="glabel" x="4" y="${(Y(100)+4).toFixed(1)}">$100</text>
+ <text class="glabel" x="4" y="${(Y(hi)+4).toFixed(1)}">$${hi.toFixed(0)}</text>
+ <text class="glabel" x="4" y="${(Y(lo)+4).toFixed(1)}">$${lo.toFixed(0)}</text>
+ <polyline points="${xy}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>
+ <circle cx="${X(pts.length-1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="5" fill="${color}"/>
+ <text class="glabel" x="${pad}" y="${hh-6}">start $${pts[0].toFixed(2)} · ${pts.length-1} closed trades</text>
+ <text class="glabel" text-anchor="end" x="${w-14}" y="${hh-6}">now $${last.toFixed(2)}</text></svg>`}
+function posRows(v){const ps=v.positions||[];
+ if(!ps.length)return `<tr><td colspan=8>No open positions</td></tr>`;
+ return ps.map(p=>{const prob=p.model_p??p.fair;
+  return `<tr><td>${esc(p.coin||p.label||p.ticker)}</td><td>${esc(p.side||"—")}</td>
+  <td>${Math.round(p.price*100)}¢</td><td>${p.contracts}</td><td>$${Number(p.cost).toFixed(2)}</td>
+  <td>${prob==null?"—":Math.round(prob*100)+"%"}</td>
+  <td>${p.edge==null?"—":(p.edge*100).toFixed(1)+"pts"}</td><td>${esc(p.ticker)}</td></tr>`}).join("")}
+function laneBar(sec,k,v,series,trades){const m=LANES[k]||[k,"","#94a3b8"];const pnl=v.equity-100;
+ const cls=pnl>=0?"pos":"neg";const wr=v.trades?Math.round(100*v.wins/v.trades)+"%":"—";
+ const open=openBars.has(sec+":"+k);
+ return `<div class="lanebar ${open?"open":""}" data-bar="${sec}:${k}" style="--c:${m[2]}">
+ <div class="lanebar-head" onclick="toggleBar('${sec}','${k}')">
+  <span class="lanebar-name">${m[0]} <span class="chev">▾</span></span>
+  <span class="lanebar-eq ${cls}">$${v.equity.toFixed(2)} <span>(${pnl>=0?"+":""}${pnl.toFixed(2)})</span></span>
+  <span class="meta">wins ${v.wins}/${v.trades} (${wr}) · open ${v.open} · cash $${v.cash.toFixed(2)}</span></div>
+ <div class="lanebar-body"><p class="desc">${m[1]}</p>${bigGraph(series?series[k]:null,m[2])}
+  <h3>Open positions</h3><div class="scrollx"><table>
+  <tr><th>Coin / market</th><th>Side</th><th>Entry</th><th>Contracts</th><th>Cost</th><th>Model/fair</th><th>Edge</th><th>Ticker</th></tr>
+  ${posRows(v)}</table></div>
+  <h3>Buys &amp; sells (last ${(trades||[]).length})</h3><div class="scrollx"><table>
+  <tr><th>Time UTC</th><th>Lane</th><th>Coin / market</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr>
+  ${tradeRows(trades)}</table></div></div></div>`}
+function toggleBar(sec,k){const id=sec+":"+k;
+ openBars.has(id)?openBars.delete(id):openBars.add(id);
+ document.querySelector(`[data-bar="${id}"]`).classList.toggle("open")}
 async function refresh(){
- try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();const d=rows[0].data;
-  document.getElementById("stamp").textContent=
-   "Fake money. Real math. Live · updated "+new Date(rows[0].updated_at).toLocaleTimeString();
-  for(const sec of ["crypto","sports"]){
-   document.getElementById(sec).innerHTML=
-    Object.keys(LANES).filter(k=>d[sec]&&d[sec][k]&&!k.startsWith("coin_")).map(k=>card(k,d[sec][k],d.series||{})).join("");}
+ try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();const d=rows[0].data;lastData=d;
+  const ageS=Math.max(0,Math.round((Date.now()-new Date(rows[0].updated_at))/1000));
+  document.getElementById("stamp").innerHTML=
+   "Fake money. Real math. Live · updated "+new Date(rows[0].updated_at).toLocaleTimeString()+
+   ` (${ageS}s ago)`+(ageS>60?' <span class="stale">STALE — pusher/bots may be down</span>':"");
+  const sc=d.series_crypto||d.series||{}, ss=d.series_sports||{};
+  const lt=d.lane_trades||{crypto:{},sports:{}};
+  document.getElementById("crypto").innerHTML=
+   CRYPTO_LANES.filter(k=>d.crypto&&d.crypto[k]).map(k=>card(k,d.crypto[k],sc)).join("");
+  document.getElementById("sports").innerHTML=
+   SPORTS_LANES.filter(k=>d.sports&&d.sports[k]).map(k=>card(k,d.sports[k],ss)).join("");
   document.getElementById("coinlab").innerHTML=
-   COIN_LANES.filter(k=>d.crypto&&d.crypto[k]).map(k=>card(k,d.crypto[k],d.series||{})).join("")
+   COIN_LANES.filter(k=>d.crypto&&d.crypto[k]).map(k=>card(k,d.crypto[k],sc)).join("")
    ||`<p class="note">Coin lanes spawning — first standings push lands within seconds.</p>`;
   document.getElementById("rc").innerHTML=tradeRows(d.recent_crypto);
   document.getElementById("rs").innerHTML=tradeRows(d.recent_sports);
+  const coinRecent=COIN_LANES.flatMap(k=>(lt.crypto||{})[k]||[])
+   .sort((a,b)=>b.time.localeCompare(a.time)).slice(0,25);
+  document.getElementById("rcoin").innerHTML=tradeRows(coinRecent);
+  document.getElementById("bars-crypto").innerHTML=
+   CRYPTO_LANES.filter(k=>d.crypto&&d.crypto[k])
+    .map(k=>laneBar("crypto",k,d.crypto[k],sc,(lt.crypto||{})[k])).join("");
+  document.getElementById("bars-sports").innerHTML=
+   SPORTS_LANES.filter(k=>d.sports&&d.sports[k])
+    .map(k=>laneBar("sports",k,d.sports[k],ss,(lt.sports||{})[k])).join("");
+  document.getElementById("bars-coin").innerHTML=
+   COIN_LANES.filter(k=>d.crypto&&d.crypto[k])
+    .map(k=>laneBar("coin",k,d.crypto[k],sc,(lt.crypto||{})[k])).join("");
   applySearch();
  }catch(e){document.getElementById("stamp").textContent="reconnecting…";}}
 function applySearch(){const s=document.getElementById("q").value.trim().toLowerCase();
  document.querySelectorAll("table tr").forEach(tr=>{if(tr.querySelector("th"))return;
   const hit=!s||tr.textContent.toLowerCase().includes(s);
   tr.style.display=hit?"":"none";
-  tr.style.background=(s&&hit)?"rgba(34,211,238,.18)":"";});}
+  tr.style.background=(s&&hit)?"rgba(34,211,238,.18)":"";
+  if(s&&hit){const b=tr.closest(".lanebar");if(b){b.classList.add("open");openBars.add(b.dataset.bar);}}});}
 document.getElementById("q").addEventListener("input",applySearch);
 refresh();setInterval(refresh,5000);
 </script></body></html>
