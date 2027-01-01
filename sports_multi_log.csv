@@ -18,3 +18,4 @@ time,variant,event,ticker,label,price,pnl,bankroll
 2026-12-31T20:57:27.513381+00:00,dumb_72_83,enter,KXNFLGAME-27JAN02KCLAC-KC,Kansas City (Kansas City Chiefs at Los Angeles Chargers),0.78,,86.6
 2026-12-31T22:43:23.889187+00:00,dumb_72_83_3pt,settled,KXNCAAFGAME-26DEC31SMUUCLA-UCLA,UCLA (SMU Mustangs at UCLA Bruins),0.0,1.42,87.4
 2026-12-31T22:43:23.889187+00:00,dumb_72_83_3pt,enter,KXNFLGAME-27JAN02KCLAC-KC,Kansas City (Kansas City Chiefs at Los Angeles Chargers),0.78,,82.65
+2027-01-01T00:10:28.025455+00:00,dumb_combo,enter,COMBO-2027-01-01,San Francisco + Buffalo + Cincinnati + Los Angeles L,0.583,,90.24
