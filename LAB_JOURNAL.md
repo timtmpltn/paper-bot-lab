@@ -180,3 +180,6 @@ Tim created a read-only Kalshi API key (Ed25519, "Read all data" scope only — 
 
 ### Dec 31, 2026 — Dynamic dashboard backend live
 Tim created Supabase project (free tier) and ran the standings table SQL himself. Pusher copies standings JSON to Supabase every 60s; live.html fetches every 10s and redraws in place. GitHub stays clean — only code/journal commits, no minute-by-minute data pushes (Tim: "all these ugly git pushes i dont want"; standard: "clean and sexy on all fronts"). Education log started (EDUCATION_LOG.md) tracking Tim's learning in bites.
+
+### Dec 31, 2026 evening — Hold 92 lesson (Tim's words)
+Tim considered retiring Hold 92 at 12 trades ($86.83, 7W), then realized it himself: "hold 92 is gonna take all the losses of follow hold and less of the wins... and theres extra cost in cutting out early especially with that small gap." Exactly the morning prediction, derived from watching it trade. Decision: lane stays racing to ~100 trades so the prediction is confirmed with a number (exact cost of 92c insurance), not just an opinion. Retirement bar holds even when the answer looks obvious — especially then.
