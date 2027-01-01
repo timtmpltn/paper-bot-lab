@@ -7,6 +7,7 @@ per-lane trade history (last 40/lane, for dashboard bottom bars), and
 per-section equity series anchored so each graph ends at current equity.
 """
 import csv, json, os, time, urllib.request
+from collections import defaultdict
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,9 +71,125 @@ def series(rows, equities):
             out[lane] = [100.0, round(eq, 2)]
     return out
 
+MAIN_CRYPTO = ["follow", "longshot", "long_strict", "follow_hold",
+               "momentum_exit", "quick_exit", "momentum_quick",
+               "momentum_smart", "trend_rider", "trend_rider_loose", "hold_92"]
+COINS = ["BTC", "ETH", "SOL", "XRP", "DOGE"]
+
+def insights(crypto_state, sports_state, equities):
+    rows = read_rows("crypto_multi_log.csv")
+    srows = read_rows("sports_multi_log.csv")
+    # --- calibration: snapshot model% vs settled outcome ---
+    outcome = {}
+    for r in rows:
+        if r["event"] == "settled":
+            outcome[r["ticker"]] = (r["side"] == "yes") == (float(r["price"]) == 1.0)
+    buckets = defaultdict(lambda: [0, 0, 0.0, 0.0])
+    matched = 0
+    for r in read_rows("crypto_calibration.csv"):
+        if r["ticker"] not in outcome:
+            continue
+        p = float(r["model_p_yes"])
+        b = buckets[int(min(p, 0.999) * 10) * 10]
+        b[0] += 1; b[1] += outcome[r["ticker"]]
+        b[2] += p; b[3] += float(r["yes_ask"]); matched += 1
+    calibration = [{"bucket": k, "n": c, "model": round(sp / c, 3),
+                    "actual": round(w / c, 3), "market": round(sa / c, 3)}
+                   for k, (c, w, sp, sa) in sorted(buckets.items())]
+    # --- per-coin Follow+Hold P/L ---
+    coin_agg = {c: [0.0, 0, 0] for c in COINS}
+    for r in rows:
+        if r["variant"] == "follow_hold" and r.get("pnl") and r["coin"] in coin_agg:
+            a = coin_agg[r["coin"]]
+            a[0] += float(r["pnl"]); a[1] += 1; a[2] += float(r["pnl"]) > 0
+    coin_pnl = [{"coin": c, "pnl": round(v[0], 2), "n": v[1], "wins": v[2]}
+                for c, v in coin_agg.items()]
+    # --- entry-price buckets, Follow+Hold (edge is not logged per closed
+    # trade; entry price is real logged data, no fabricated edge) ---
+    entries = entries_map(rows)
+    eb = defaultdict(lambda: [0, 0, 0.0])
+    for r in rows:
+        if r["variant"] == "follow_hold" and r["event"] == "settled":
+            p = entries.get((r["variant"], r["ticker"]))
+            if p is None:
+                continue
+            b = eb[int(p * 10) * 10]
+            b[0] += 1; b[1] += float(r["pnl"]) > 0; b[2] += float(r["pnl"])
+    entry_buckets = [{"bucket": k, "n": n, "wins": w, "pnl": round(s, 2),
+                      "avg": round(s / n, 2)}
+                     for k, (n, w, s) in sorted(eb.items())]
+    # --- race: time-based equity per main crypto lane, anchored to equity ---
+    race = {}
+    for lane in MAIN_CRYPTO:
+        pts, run = [], 100.0
+        for r in rows:
+            if r["variant"] == lane and r.get("pnl"):
+                run += float(r["pnl"])
+                pts.append([r["time"], round(run, 2)])
+        eq = equities.get(lane)
+        if pts and eq is not None:
+            shift = round(eq - pts[-1][1], 2)
+            pts = [[t, round(v + shift, 2)] for t, v in pts]
+        if len(pts) > 140:  # downsample, keep last point exact
+            step = len(pts) / 140
+            pts = [pts[int(i * step)] for i in range(140)] + [pts[-1]]
+        # epoch seconds keeps payload small (proxy truncates big reads)
+        race[lane] = [[int(datetime.fromisoformat(t).timestamp()), v]
+                      for t, v in pts]
+    # --- no-trade gaps >30m in crypto log (downtime + passing; honest label) ---
+    times = sorted({r["time"] for r in rows})
+    gaps = []
+    for a, b in zip(times, times[1:]):
+        mins = (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 60
+        if mins > 30:
+            gaps.append([int(datetime.fromisoformat(a).timestamp()),
+                         int(datetime.fromisoformat(b).timestamp()), round(mins)])
+    # --- open positions with live bid from ws_prices.json (crypto only) ---
+    try:
+        with open(os.path.join(HERE, "ws_prices.json")) as f:
+            ws = json.load(f)
+    except Exception:
+        ws = {}
+    open_pos = []
+    for sec, state in (("crypto", crypto_state), ("sports", sports_state)):
+        for lane, v in state.items():
+            for p in v.get("positions", []):
+                bid = None
+                q = ws.get(p.get("ticker", ""))
+                if q and p.get("side") in ("yes", "no"):
+                    bid = q["yes_bid"] if p["side"] == "yes" else round(1 - q["yes_ask"], 4)
+                value = round(p["contracts"] * bid, 2) if bid is not None else None
+                open_pos.append({
+                    "section": sec, "lane": lane,
+                    "coin": p.get("coin", ""), "label": p.get("label", ""),
+                    "ticker": p.get("ticker", ""), "side": p.get("side", ""),
+                    "entry": p["price"], "contracts": p["contracts"],
+                    "cost": p["cost"], "bid": bid, "value": value,
+                    "unreal": round(value - p["cost"], 2) if value is not None else None,
+                    "prob": p.get("model_p", p.get("fair")), "edge": p.get("edge")})
+    # --- stats header ---
+    all_lanes = {**crypto_state, **sports_state}
+    best = max(equities.items(), key=lambda kv: kv[1]) if equities else (None, 100)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    stats = {
+        "total_trades": sum(v.get("trades", 0) for v in all_lanes.values()),
+        "best_lane": best[0], "best_equity": best[1],
+        "trades_today": sum(1 for r in rows + srows
+                            if r["event"] == "enter" and r["time"].startswith(today)),
+        "lab_start": times[0] if times else None,
+        "calibration_n": matched,
+        "open_count": len(open_pos),
+        "gap_count": len(gaps),
+        "longest_gap_mins": max((g[2] for g in gaps), default=0),
+    }
+    return {"calibration": calibration, "coin_pnl": coin_pnl,
+            "entry_buckets": entry_buckets, "race": race, "gaps": gaps,
+            "open_positions": open_pos, "stats": stats}
+
 def snapshot():
     out = {"generated_at": datetime.now(timezone.utc).isoformat(),
            "crypto": {}, "sports": {}, "lane_trades": {}}
+    states, all_equities = {}, {}
     for name, state_fname, log_fname in SECTIONS:
         try:
             with open(os.path.join(HERE, state_fname)) as f:
@@ -93,7 +210,15 @@ def snapshot():
         out["recent_" + name] = recent(rows)
         out["lane_trades"][name] = lane_trades(rows)
         out["series_" + name] = series(rows, equities)
+        states[name] = state
+        if name == "crypto":
+            all_equities.update(equities)
     out["series"] = out["series_crypto"]  # back-compat alias
+    try:
+        out["insights"] = insights(states.get("crypto", {}),
+                                   states.get("sports", {}), all_equities)
+    except Exception as e:  # insights must never break standings
+        out["insights"] = {"error": str(e)}
     return out
 
 def push():
