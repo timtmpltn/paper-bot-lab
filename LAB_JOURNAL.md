@@ -146,6 +146,7 @@ analysis can exclude them.
 - Dec 30 9:47pm CT: dashboard loop was killed again (SIGTERM) after the 9:01pm restart; relaunched detached (setsid/nohup). Crypto+sports stayed up throughout, state files valid, no exit rules delayed.
 - Dec 31 2:16pm CT: watchdog found queued restarts completing — crypto up 2:16pm, sports up 2:17pm, state files valid and updating. Cancelled a second queued crypto restart (2:08pm wrapper, would have duplicated crypto ~2:18pm). Sports' 13 open positions rode through the gap; exit checks may have been delayed until 2:17pm.
 - Dec 31 2:47pm CT: watchdog found crypto (up 2:41pm) and sports running, but TWO sports instances (2:17pm old-code + 2:42pm new-code) racing the same state file. Removed the older 2:17pm instance before its next scan; single crypto + single sports remain, both state files valid JSON, no downtime gap, so no exit rules delayed.
+- Dec 31 9:46pm CT: watchdog found crypto_multi.py and sports_multi.py both down; single instances restored (crypto up 9:46pm, sports up ~9:47pm after its 30s delay; a duplicate pair from a concurrent restart was cancelled). State files valid JSON; crypto had 0 open positions, sports' 16 open positions rode through — exit checks may have been delayed until ~9:47pm.
 
 ### Dec 30 night — Trend Rider (regime filter)
 Tim asked why everything is winning (trending market? predictable?)
@@ -183,3 +184,10 @@ Tim created Supabase project (free tier) and ran the standings table SQL himself
 
 ### Dec 31, 2026 evening — Hold 92 lesson (Tim's words)
 Tim considered retiring Hold 92 at 12 trades ($86.83, 7W), then realized it himself: "hold 92 is gonna take all the losses of follow hold and less of the wins... and theres extra cost in cutting out early especially with that small gap." Exactly the morning prediction, derived from watching it trade. Decision: lane stays racing to ~100 trades so the prediction is confirmed with a number (exact cost of 92c insurance), not just an opinion. Retirement bar holds even when the answer looks obvious — especially then.
+
+## 2027-01-01 ~12:30 CT — Calibration check #1 (185 matched snapshots)
+Model % vs actual YES rate, bucketed. Tails honest (0-10%→0%, 90%+→100%), middle overconfident: model 60-70% actually hit 39%, 50-60% hit 40%, while 40-50% hit 69% (too pessimistic there). Market ask tracked actual better than model mid-range. Buckets small (9-24), noisy, coins correlated. Read: edge is not "model smarter than market" everywhere — it's where model/market disagree 7+pts, mostly toward tails. Reinforces: 200 trades ≠ proven. Follow+Hold ~$180, 146/199 at check.
+
+## 2027-01-01 ~12:34 CT — Coin Lab lanes spawned (Tim's idea)
+Tim: "i wanna make some lanes that test on one coin? but dunno if it belongs with the rest of the lanes it will get too crowded" — solution: browser-style tabs on live dashboard, Main Lanes / Coin Lab. Five single-coin Follow+Hold clones (coin_btc/eth/sol/xrp/doge), identical rules (55%+, ask 50-85c, 7pt edge, hold to settlement), fresh $100 paper each, coin filter only. No existing lane touched.
+Pre-registered prediction (thinness theory, from today's calibration check: DOGE +$41.82 of Follow+Hold profit, BTC -$4.75): DOGE-only profits, BTC-only flat/loses. Edge = stale price tags on thin coins, not model smarter than market. If BTC-only profits too, theory is wrong and the model itself has edge. Caveat logged: DOGE thin cuts both ways real-money (partial fills/slippage paper can't see).
