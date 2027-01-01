@@ -41,6 +41,13 @@ VARIANTS = {
     # Hold 92 (Tim Dec 31): Follow entries, NO stop-loss, sell only at 92c bid.
     # Tests whether late insurance is worth giving up 8c of upside.
     "hold_92": dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, lock=0.92),
+    # Coin Lab (Tim Jan 1): single-coin Follow+Hold clones, fresh $100 each.
+    # Tests thinness theory: DOGE-only should profit, BTC-only flat/lose.
+    "coin_btc":  dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, coin="BTC"),
+    "coin_eth":  dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, coin="ETH"),
+    "coin_sol":  dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, coin="SOL"),
+    "coin_xrp":  dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, coin="XRP"),
+    "coin_doge": dict(pmin=0.55, pmax=1.01, amin=0.50, amax=0.85, edge=0.07, tp=None, sl=None, coin="DOGE"),
 }
 _vol = {}
 _trend = {}
@@ -213,6 +220,8 @@ def step(state):
                     still.append(pos)
             st["positions"] = still
             # entry
+            if cfg.get("coin") and cfg["coin"] != coin:
+                continue
             if cfg.get("trend_min") and _trend.get(coin, 0) < cfg["trend_min"]:
                 continue
             if (m["ticker"] in st["entered"] or mins_left < 2
