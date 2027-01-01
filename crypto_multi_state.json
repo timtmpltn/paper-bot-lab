@@ -205,8 +205,19 @@
     ]
   },
   "long_strict": {
-    "bankroll": 10.86,
-    "positions": [],
+    "bankroll": 6.14,
+    "positions": [
+      {
+        "coin": "BTC",
+        "ticker": "KXBTC15M-26DEC312015-15",
+        "side": "no",
+        "price": 0.3,
+        "contracts": 15,
+        "cost": 4.72,
+        "model_p": 0.454,
+        "edge": 0.139
+      }
+    ],
     "trades": 85,
     "wins": 35,
     "pnl": -89.14,
@@ -295,7 +306,8 @@
       "KXSOL15M-26DEC311900-00",
       "KXXRP15M-26DEC311900-00",
       "KXDOGE15M-26DEC311930-30",
-      "KXXRP15M-26DEC311945-45"
+      "KXXRP15M-26DEC311945-45",
+      "KXBTC15M-26DEC312015-15"
     ]
   },
   "follow_hold": {
@@ -410,22 +422,11 @@
     ]
   },
   "momentum_exit": {
-    "bankroll": 114.07,
-    "positions": [
-      {
-        "coin": "BTC",
-        "ticker": "KXBTC15M-26DEC312015-15",
-        "side": "yes",
-        "price": 0.69,
-        "contracts": 7,
-        "cost": 4.93,
-        "model_p": 0.777,
-        "edge": 0.072
-      }
-    ],
-    "trades": 89,
+    "bankroll": 118.87,
+    "positions": [],
+    "trades": 90,
     "wins": 62,
-    "pnl": 19.0,
+    "pnl": 18.87,
     "entered": [
       "KXDOGE15M-26DEC301730-30",
       "KXBTC15M-26DEC301730-30",
@@ -609,22 +610,11 @@
     ]
   },
   "momentum_quick": {
-    "bankroll": 89.2,
-    "positions": [
-      {
-        "coin": "BTC",
-        "ticker": "KXBTC15M-26DEC312015-15",
-        "side": "yes",
-        "price": 0.69,
-        "contracts": 7,
-        "cost": 4.93,
-        "model_p": 0.777,
-        "edge": 0.072
-      }
-    ],
-    "trades": 68,
+    "bankroll": 94.0,
+    "positions": [],
+    "trades": 69,
     "wins": 52,
-    "pnl": -5.87,
+    "pnl": -6.0,
     "entered": [
       "KXBTC15M-26DEC301930-30",
       "KXETH15M-26DEC301930-30",
@@ -698,23 +688,11 @@
     ]
   },
   "momentum_smart": {
-    "bankroll": 82.27,
-    "positions": [
-      {
-        "coin": "BTC",
-        "ticker": "KXBTC15M-26DEC312015-15",
-        "side": "yes",
-        "price": 0.69,
-        "contracts": 7,
-        "cost": 4.93,
-        "model_p": 0.777,
-        "edge": 0.072,
-        "peak": 0.69
-      }
-    ],
-    "trades": 61,
+    "bankroll": 87.07,
+    "positions": [],
+    "trades": 62,
     "wins": 39,
-    "pnl": -12.8,
+    "pnl": -12.93,
     "entered": [
       "KXBTC15M-26DEC302000-00",
       "KXETH15M-26DEC302000-00",
