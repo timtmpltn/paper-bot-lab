@@ -181,7 +181,7 @@
     ]
   },
   "dumb_combo": {
-    "bankroll": 95.04,
+    "bankroll": 90.24,
     "positions": [
       {
         "ticker": "COMBO-2026-12-31",
@@ -197,13 +197,29 @@
         ],
         "fair": 0.556,
         "edge": 0
+      },
+      {
+        "ticker": "COMBO-2027-01-01",
+        "label": "San Francisco + Buffalo + Cincinnati + Los Angeles L",
+        "price": 0.583,
+        "contracts": 8,
+        "cost": 4.8,
+        "legs": [
+          "KXNFLGAME-27JAN03PHISF-SF",
+          "KXNFLGAME-27JAN03BUFMIA-BUF",
+          "KXNFLGAME-26DEC31BALCIN-CIN",
+          "KXNBAGAME-26DEC31LALNOP-LAL"
+        ],
+        "fair": 0.536,
+        "edge": 0
       }
     ],
     "trades": 0,
     "wins": 0,
     "pnl": 0.0,
     "entered": [
-      "2026-12-31"
+      "2026-12-31",
+      "2027-01-01"
     ]
   },
   "dumb_72_83_3pt": {
