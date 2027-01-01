@@ -34,17 +34,40 @@ box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--c),0 0 40px -8px var(--c)}
 @media(max-width:640px){.lane-card.expanded{grid-column:span 1}}
 .pill{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.15);border-radius:99px;font-size:12px;color:#cbd5e1;margin-right:6px}
 #q{width:100%;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e5e7eb;margin:10px 0}
+.tabs{display:flex;gap:6px;margin:26px 0 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.tab{appearance:none;border:1px solid rgba(255,255,255,.12);border-bottom:none;background:rgba(255,255,255,.03);
+color:#94a3b8;font:inherit;font-weight:700;font-size:15px;padding:11px 22px;border-radius:14px 14px 0 0;cursor:pointer;
+position:relative;top:1px;transition:all .25s}
+.tab:hover{color:#e5e7eb;background:rgba(255,255,255,.07)}
+.tab.active{color:#e5e7eb;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22);
+box-shadow:inset 0 3px 0 #22d3ee}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:99px;background:#475569;margin-right:8px;vertical-align:1px}
+.tab.active .dot{background:#34d399}
 </style></head><body>
 <h1>Paper Bot <span>Lab</span></h1>
 <input id="q" placeholder="Search trades, coins, lanes…">
 <div class="sub" id="stamp">Fake money. Real math. Loading…</div>
 <span class="pill">5 coins · BTC ETH SOL XRP DOGE</span><span class="pill">Sports: NFL NBA NHL NCAAF</span><span class="pill">$5 max / trade</span><span class="pill">live · refreshes 5s</span>
+<div class="tabs">
+<button class="tab active" id="tabbtn-main" onclick="showTab('main')"><span class="dot"></span>Main Lanes</button>
+<button class="tab" id="tabbtn-coin" onclick="showTab('coin')"><span class="dot"></span>Coin Lab</button>
+</div>
+<div id="tab-main">
 <h2>Crypto lanes</h2><div class="grid" id="crypto"></div>
 <h2>Sports lanes</h2><div class="grid" id="sports"></div>
 <h2>Recent crypto trades</h2>
 <table><tr><th>Time UTC</th><th>Lane</th><th>Coin</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rc"></tbody></table>
 <h2>Recent sports trades</h2>
 <table><tr><th>Time UTC</th><th>Lane</th><th></th><th>Event</th><th></th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rs"></tbody></table>
+</div>
+<div id="tab-coin" style="display:none">
+<h2>Coin Lab — one coin per lane</h2>
+<p class="note">Tim's Jan 1 test: five Follow+Hold clones, each trading only one coin, fresh $100 each.
+Prediction logged before results: DOGE-only profits, BTC-only flat or loses — if the edge is stale
+price tags on thin coins, the thinnest coin wins and the thickest doesn't. If BTC-only profits too,
+the thinness theory is wrong.</p>
+<div class="grid" id="coinlab" style="margin-top:16px"></div>
+</div>
 <h2>Lab rules</h2>
 <p class="note">Never tweak a running lane — spawn a new lane and race it. Judge by calibration and closing-line value, not luck.
 Sub-50% bets only with strict math. Passing is free. Paper proof (hundreds of trades) before any real money.</p>
@@ -63,6 +86,11 @@ const LANES={
  trend_rider:["Trend Rider","Follow + trend filter only","#38bdf8"],
  trend_rider_loose:["Trend Rider Loose","Follow + loose trend filter","#7dd3fc"],
  hold_92:["Hold 92","no stop-loss · sell only at 92c","#facc15"],
+ coin_btc:["BTC only","Follow+Hold · Bitcoin only","#f7931a"],
+ coin_eth:["ETH only","Follow+Hold · Ethereum only","#627eea"],
+ coin_sol:["SOL only","Follow+Hold · Solana only","#14f195"],
+ coin_xrp:["XRP only","Follow+Hold · XRP only","#00aae4"],
+ coin_doge:["DOGE only","Follow+Hold · Dogecoin only","#e3b505"],
  follow_3pt:["Follow 3pt","55%+ · 3pt edge · +20%/-40%","#38bdf8"],
  follow_3pt_hold:["Follow 3pt Hold","55%+ · 3pt edge · hold","#4ade80"],
  dumb_80:["Dumb 80","any 80%+ favorite · $5 · $2.50 floor","#fb923c"],
@@ -82,6 +110,11 @@ const DETAILS={
  trend_rider:"Tim's regime idea: identical to Follow, but only trades when the last hour actually trended. Sits out whipsaw chop and keeps its money.",
  trend_rider_loose:"Same regime idea, looser bar: the strict version sat out everything because real trend scores run 0.22-0.39.",
  hold_92:"Tim Dec 31: Follow entries, no stop-loss, cash out only if the bid hits 92c. Tests whether late insurance is worth giving up 8c of upside vs Follow+Hold.",
+ coin_btc:"Coin Lab: Follow+Hold rules, Bitcoin only. Thickest, fastest-updating market — prediction: flat or losing, because there are no stale price tags to catch.",
+ coin_eth:"Coin Lab: Follow+Hold rules, Ethereum only. Second-thickest coin — prediction: small edge at best.",
+ coin_sol:"Coin Lab: Follow+Hold rules, Solana only. Follow+Hold's SOL trades were slightly negative before this lane spawned.",
+ coin_xrp:"Coin Lab: Follow+Hold rules, XRP only. Thin coin, was profitable inside Follow+Hold — should show it alone if the theory holds.",
+ coin_doge:"Coin Lab: Follow+Hold rules, Dogecoin only. Thinnest coin and 63% of Follow+Hold's profit — prediction: this lane carries the lab. Warning: thin cuts both ways with real money.",
  follow_3pt:"Sports version of Follow with a lower bar: bets when Kalshi is just 3 points cheaper than the sportsbook.",
  follow_3pt_hold:"Same 3-point sports picks, held to the final whistle instead of cashing out.",
  dumb_80:"Tim's control group: bets $5 on ANY team the sportsbook calls 80%+ likely, no edge check at all. Cashes out if value falls below $2.50.",
@@ -89,7 +122,12 @@ const DETAILS={
  dumb_72_83:"Tim's narrower band: 72-83% favorites, price within 2 points of fair, $2.50 value floor.",
  dumb_combo:"Tim's parlay: bundles 3-4 big favorites into ONE ticket. All must win or it pays zero.",
  dumb_72_83_3pt:"Tim noticed Kalshi prices favorites ~2.x points over fair, so this lane allows up to 3 points over. Races the strict 2-point version."};
+const COIN_LANES=["coin_btc","coin_eth","coin_sol","coin_xrp","coin_doge"];
 let expanded=new Set();
+function showTab(name){
+ for(const t of ["main","coin"]){
+  document.getElementById("tab-"+t).style.display=t===name?"":"none";
+  document.getElementById("tabbtn-"+t).classList.toggle("active",t===name);}}
 function spark(pts,color){const w=180,h=44;if(!pts||pts.length<2)pts=[100,100];
  const lo=Math.min(...pts,100),hi=Math.max(...pts,100),rng=(hi-lo)||1,step=w/(pts.length-1);
  const xy=pts.map((p,i)=>`${(i*step).toFixed(1)},${(h-5-(p-lo)/rng*(h-10)).toFixed(1)}`).join(" ");
@@ -126,7 +164,10 @@ async function refresh(){
    "Fake money. Real math. Live · updated "+new Date(rows[0].updated_at).toLocaleTimeString();
   for(const sec of ["crypto","sports"]){
    document.getElementById(sec).innerHTML=
-    Object.keys(LANES).filter(k=>d[sec]&&d[sec][k]).map(k=>card(k,d[sec][k],d.series||{})).join("");}
+    Object.keys(LANES).filter(k=>d[sec]&&d[sec][k]&&!k.startsWith("coin_")).map(k=>card(k,d[sec][k],d.series||{})).join("");}
+  document.getElementById("coinlab").innerHTML=
+   COIN_LANES.filter(k=>d.crypto&&d.crypto[k]).map(k=>card(k,d.crypto[k],d.series||{})).join("")
+   ||`<p class="note">Coin lanes spawning — first standings push lands within seconds.</p>`;
   document.getElementById("rc").innerHTML=tradeRows(d.recent_crypto);
   document.getElementById("rs").innerHTML=tradeRows(d.recent_sports);
   applySearch();
