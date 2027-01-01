@@ -58,6 +58,35 @@ border-radius:14px;margin-bottom:12px;overflow:hidden}
 .lanebar h3{margin:18px 0 8px;font-size:15px}
 .scrollx{overflow-x:auto}
 .stale{color:#fbbf24;font-weight:700}
+/* Insights tab: analysis, not lanes — deep teal/violet */
+.tab.insights{color:#5eead4}
+.tab.insights .dot{background:#2dd4bf}
+.tab.insights.active{color:#f5f3ff;background:linear-gradient(135deg,rgba(13,148,136,.35),rgba(124,58,237,.35));
+border-color:rgba(167,139,250,.55);box-shadow:inset 0 3px 0 #a78bfa,0 -6px 24px -8px rgba(124,58,237,.7)}
+#tab-insights{background:radial-gradient(900px 420px at 15% 0,rgba(13,148,136,.20),transparent),
+radial-gradient(900px 420px at 90% 10%,rgba(124,58,237,.22),transparent),rgba(10,18,32,.55);
+border:1px solid rgba(167,139,250,.28);border-radius:0 18px 18px 18px;padding:8px 22px 26px;margin-top:0}
+#tab-insights h2{color:#ccfbf1}
+#tab-insights h2 span{background:linear-gradient(90deg,#2dd4bf,#a78bfa);-webkit-background-clip:text;color:transparent}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 6px}
+.stat{background:linear-gradient(160deg,rgba(13,148,136,.16),rgba(124,58,237,.14));
+border:1px solid rgba(94,234,212,.25);border-radius:14px;padding:14px 16px}
+.stat .v{font-size:26px;font-weight:900;color:#f5f3ff}
+.stat .l{color:#99f6e4;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.panel{background:rgba(255,255,255,.04);border:1px solid rgba(167,139,250,.22);border-radius:16px;padding:18px;margin:16px 0}
+.panel h3{margin:0 0 4px;font-size:17px;color:#ede9fe}
+.caption{color:#a5b4fc;font-size:13px;line-height:1.6;margin:8px 0 0;max-width:820px}
+.caption b{color:#ccfbf1}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{appearance:none;font:inherit;font-size:12px;font-weight:700;color:#e5e7eb;cursor:pointer;
+border:1px solid var(--c);border-radius:99px;padding:4px 11px;background:rgba(255,255,255,.05)}
+.chip.off{opacity:.32;text-decoration:line-through}
+.heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.tile{border-radius:14px;padding:16px;border:1px solid rgba(255,255,255,.14)}
+.tile .coin{font-weight:900;font-size:15px;letter-spacing:.04em}
+.tile .amt{font-size:28px;font-weight:900;margin:4px 0 2px}
+.tile .sub2{font-size:12px;color:#e0e7ff;opacity:.85}
+.axis{fill:#8b93b8;font-size:11px}
 </style></head><body>
 <h1>Paper Bot <span>Lab</span></h1>
 <input id="q" placeholder="Search trades, coins, lanes…">
@@ -66,6 +95,7 @@ border-radius:14px;margin-bottom:12px;overflow:hidden}
 <div class="tabs">
 <button class="tab active" id="tabbtn-main" onclick="showTab('main')"><span class="dot"></span>Main Lanes</button>
 <button class="tab" id="tabbtn-coin" onclick="showTab('coin')"><span class="dot"></span>Coin Lab</button>
+<button class="tab insights" id="tabbtn-insights" onclick="showTab('insights')"><span class="dot"></span>Insights</button>
 </div>
 <div id="tab-main">
 <h2>Crypto lanes</h2><div class="grid" id="crypto"></div>
@@ -87,6 +117,41 @@ the thinness theory is wrong.</p>
 <h2>Recent Coin Lab trades</h2>
 <table><tr><th>Time UTC</th><th>Lane</th><th>Coin</th><th>Event</th><th>Side</th><th>Bought → Sold</th><th>P/L</th></tr><tbody id="rcoin"></tbody></table>
 <h2>Coin Lab lane details — click a lane</h2><div id="bars-coin"></div>
+</div>
+<div id="tab-insights" style="display:none">
+<h2><span>Insights</span> — is the math honest?</h2>
+<p class="note">The lane tabs show who's winning. This tab shows <b>why</b> — and whether to believe it.
+Every chart here is computed live from the same logs the lanes trade on. No cherry-picking: the ugly parts stay in.</p>
+<div class="statgrid" id="ins-stats"></div>
+
+<div class="panel"><h3>The race — every crypto lane, one track</h3>
+<div class="legend" id="race-legend"></div>
+<div id="race-chart"></div>
+<p class="caption">Same starting line ($100 fake), same prices, different rules. <b>Gray bands</b> = stretches over
+30 minutes with no trades logged — bots down (runtime restarts) or passing because nothing was mispriced.
+We show them instead of hiding them: downtime is part of the data. Click a lane name to hide/show it.</p></div>
+
+<div class="panel"><h3>Calibration — when the model says 70%, does it happen 70% of the time?</h3>
+<div id="cal-chart"></div>
+<p class="caption" id="cal-caption"></p></div>
+
+<div class="panel"><h3>Where Follow+Hold's money came from, coin by coin</h3>
+<div class="heat" id="coin-heat"></div>
+<p class="caption" id="coin-caption"></p></div>
+
+<div class="panel"><h3>Cheap entries vs expensive entries (Follow+Hold)</h3>
+<div id="entry-chart"></div>
+<p class="caption">Grouped by the price paid. <b>70–79¢ entries</b> have been the sweet spot so far —
+strong favorites bought at a discount. 80¢+ wins almost every time but pays so little it barely profits:
+that's the favorite trap in one picture. (Entry <i>edge</i> isn't logged per closed trade, so we chart the
+real logged price instead of inventing a number.)</p></div>
+
+<div class="panel"><h3>Open positions right now</h3>
+<div class="scrollx"><table>
+<tr><th>Lane</th><th>Coin / market</th><th>Side</th><th>Bought</th><th>Now (bid)</th><th>Contracts</th><th>Cost → Value</th><th>Unrealized</th><th>Model/fair</th><th>Edge</th></tr>
+<tbody id="ins-open"></tbody></table></div>
+<p class="caption">Crypto bids are live from the WebSocket feed; value = contracts × bid, before sell fees.
+Sports positions have no live bid feed yet, so they show cost only — no made-up prices.</p></div>
 </div>
 <h2>Lab rules</h2>
 <p class="note">Never tweak a running lane — spawn a new lane and race it. Judge by calibration and closing-line value, not luck.
@@ -148,8 +213,9 @@ const SPORTS_LANES=["follow_3pt","follow_3pt_hold","dumb_80","dumb_smart","dumb_
 let openBars=new Set(); let lastData=null;
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let expanded=new Set();
+let raceOff=new Set();
 function showTab(name){
- for(const t of ["main","coin"]){
+ for(const t of ["main","coin","insights"]){
   document.getElementById("tab-"+t).style.display=t===name?"":"none";
   document.getElementById("tabbtn-"+t).classList.toggle("active",t===name);}}
 function spark(pts,color){const w=180,h=44;if(!pts||pts.length<2)pts=[100,100];
@@ -224,6 +290,130 @@ function laneBar(sec,k,v,series,trades){const m=LANES[k]||[k,"","#94a3b8"];const
 function toggleBar(sec,k){const id=sec+":"+k;
  openBars.has(id)?openBars.delete(id):openBars.add(id);
  document.querySelector(`[data-bar="${id}"]`).classList.toggle("open")}
+function toggleRace(k){raceOff.has(k)?raceOff.delete(k):raceOff.add(k);
+ if(lastData)renderInsights(lastData);}
+function raceChart(ins){const race=ins.race||{};const w=900,hh=300,pad=48;
+ const lanes=CRYPTO_LANES.filter(k=>(race[k]||[]).length>1);
+ const all=lanes.flatMap(k=>race[k]);
+ if(!all.length)return `<p class="note">No race data yet.</p>`;
+ const t0=Math.min(...all.map(p=>p[0]*1000)),t1=Math.max(...all.map(p=>p[0]*1000));
+ const lo=Math.min(0,...all.map(p=>p[1])),hi=Math.max(110,...all.map(p=>p[1]));
+ const X=t=>pad+(t*1000-t0)/Math.max(1,t1-t0)*(w-pad-70);
+ const Y=v=>hh-30-(v-lo)/(hi-lo)*(hh-56);
+ const gaps=(ins.gaps||[]).map(g=>{const x=X(g[0]),x2=X(g[1]);
+  return `<rect x="${x.toFixed(1)}" y="14" width="${Math.max(1.5,x2-x).toFixed(1)}" height="${hh-44}" fill="#94a3b8" opacity="0.13"><title>no trades ${g[2]}m</title></rect>`}).join("");
+ const lines=lanes.filter(k=>!raceOff.has(k)).map(k=>{const c=LANES[k][2];
+  const xy=race[k].map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+  const last=race[k][race[k].length-1];
+  return `<polyline points="${xy}" fill="none" stroke="${c}" stroke-width="${k==="follow_hold"?3.4:1.8}" opacity="${k==="follow_hold"?1:.75}" stroke-linejoin="round"/>
+  <circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="4" fill="${c}"/>
+  <text class="axis" x="${(X(last[0])+7).toFixed(1)}" y="${(Y(last[1])+4).toFixed(1)}" fill="${c}">$${last[1].toFixed(0)}</text>`}).join("");
+ document.getElementById("race-legend").innerHTML=lanes.map(k=>
+  `<button class="chip ${raceOff.has(k)?"off":""}" style="--c:${LANES[k][2]}" onclick="toggleRace('${k}')">${LANES[k][0]}</button>`).join("");
+ return `<svg class="biggraph" viewBox="0 0 ${w} ${hh}">
+ ${gaps}
+ <line x1="${pad}" y1="${Y(100).toFixed(1)}" x2="${w-70}" y2="${Y(100).toFixed(1)}" stroke="#64748b" stroke-dasharray="5 5"/>
+ <text class="axis" x="6" y="${(Y(100)+4).toFixed(1)}">$100</text>
+ <text class="axis" x="6" y="${(Y(hi)+4).toFixed(1)}">$${hi.toFixed(0)}</text>
+ <text class="axis" x="6" y="${(Y(lo)+4).toFixed(1)}">$${lo.toFixed(0)}</text>
+ ${lines}
+ <text class="axis" x="${pad}" y="${hh-8}">${new Date(t0).toLocaleDateString()} ${new Date(t0).toLocaleTimeString([],{hour:"numeric"})}</text>
+ <text class="axis" text-anchor="end" x="${w-70}" y="${hh-8}">${new Date(t1).toLocaleDateString()} ${new Date(t1).toLocaleTimeString([],{hour:"numeric"})}</text></svg>`}
+function calChart(ins){const b=ins.calibration||[];const w=640,hh=380,pad=52;
+ if(!b.length)return `<p class="note">No calibration data yet.</p>`;
+ const X=v=>pad+v*(w-pad-30),Y=v=>hh-42-v*(hh-72);
+ const grid=[0,.25,.5,.75,1].map(v=>`
+  <line x1="${X(v)}" y1="${Y(0)}" x2="${X(v)}" y2="${Y(1)}" stroke="rgba(255,255,255,.07)"/>
+  <line x1="${X(0)}" y1="${Y(v)}" x2="${X(1)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/>
+  <text class="axis" text-anchor="middle" x="${X(v)}" y="${hh-22}">${v*100}%</text>
+  <text class="axis" text-anchor="end" x="${pad-8}" y="${Y(v)+4}">${v*100}%</text>`).join("");
+ const mkt=b.map(x=>`${X(x.market).toFixed(1)},${Y(x.actual).toFixed(1)}`).join(" ");
+ const dots=b.map(x=>`<circle cx="${X(x.model).toFixed(1)}" cy="${Y(x.actual).toFixed(1)}"
+   r="${(5+Math.sqrt(x.n)*1.6).toFixed(1)}" fill="#2dd4bf" opacity="0.75" stroke="#ccfbf1">
+   <title>model ${Math.round(x.model*100)}% → actual ${Math.round(x.actual*100)}% (n=${x.n}, market said ${Math.round(x.market*100)}%)</title></circle>
+   <text class="axis" text-anchor="middle" x="${X(x.model).toFixed(1)}" y="${(Y(x.actual)-12).toFixed(1)}">n=${x.n}</text>`).join("");
+ return `<svg class="biggraph" viewBox="0 0 ${w} ${hh}" style="max-width:680px">
+ ${grid}
+ <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 6"/>
+ <polyline points="${mkt}" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.8"/>
+ ${dots}
+ <text class="axis" x="${X(.62)}" y="${Y(.97)}" fill="#a78bfa">dashed = perfect honesty</text>
+ <text class="axis" x="${X(.62)}" y="${Y(.90)}" fill="#2dd4bf">● our model (bigger = more samples)</text>
+ <text class="axis" x="${X(.62)}" y="${Y(.83)}" fill="#f472b6">— market price</text>
+ <text class="axis" text-anchor="middle" x="${w/2}" y="${hh-4}">what was predicted →</text>
+ <text class="axis" transform="rotate(-90 16 ${hh/2})" text-anchor="middle" x="16" y="${hh/2}">what actually happened</text></svg>`}
+function entryChart(ins){const b=ins.entry_buckets||[];const w=760,hh=260,pad=48;
+ if(!b.length)return `<p class="note">No settled Follow+Hold trades yet.</p>`;
+ const hi=Math.max(...b.map(x=>x.pnl),1),lo=Math.min(...b.map(x=>x.pnl),0);
+ const bw=(w-pad-30)/b.length;
+ const Y=v=>hh-44-(v-lo)/(hi-lo||1)*(hh-84);
+ const bars=b.map((x,i)=>{const cx=pad+i*bw+bw/2,top=Y(Math.max(x.pnl,0)),bot=Y(Math.min(x.pnl,0));
+  const c=x.pnl>=0?"#2dd4bf":"#fb7185";
+  return `<rect x="${(cx-bw*.3).toFixed(1)}" y="${top.toFixed(1)}" width="${(bw*.6).toFixed(1)}"
+   height="${Math.max(2,bot-top).toFixed(1)}" rx="8" fill="${c}" opacity="0.85"/>
+   <text class="axis" text-anchor="middle" x="${cx}" y="${(top-22).toFixed(1)}" fill="${c}" font-size="15" font-weight="800">${x.pnl>=0?"+":""}$${x.pnl.toFixed(2)}</text>
+   <text class="axis" text-anchor="middle" x="${cx}" y="${(top-6).toFixed(1)}">avg ${x.avg>=0?"+":""}$${x.avg.toFixed(2)}/trade</text>
+   <text class="axis" text-anchor="middle" x="${cx}" y="${hh-24}">${x.bucket}–${x.bucket+9}¢ entries</text>
+   <text class="axis" text-anchor="middle" x="${cx}" y="${hh-8}">${x.wins}/${x.n} wins (${Math.round(100*x.wins/x.n)}%)</text>`}).join("");
+ return `<svg class="biggraph" viewBox="0 0 ${w} ${hh}">
+ <line x1="${pad}" y1="${Y(0).toFixed(1)}" x2="${w-30}" y2="${Y(0).toFixed(1)}" stroke="#64748b" stroke-dasharray="5 5"/>
+ ${bars}</svg>`}
+function renderInsights(d){const ins=d.insights;
+ if(!ins||ins.error){document.getElementById("ins-stats").innerHTML=
+  `<p class="note">Insights warming up — next standings push brings the data.</p>`;return;}
+ const s=ins.stats||{};
+ const ageDays=s.lab_start?Math.max(1,Math.round((Date.now()-Date.parse(s.lab_start))/864e5)):null;
+ const bestName=s.best_lane?(LANES[s.best_lane]||[s.best_lane])[0]:"—";
+ document.getElementById("ins-stats").innerHTML=[
+  [s.total_trades??"—","lane-trades closed"],
+  [bestName+" $"+Number(s.best_equity||100).toFixed(0),"best lane"],
+  [s.trades_today??"—","lane entries today (UTC)"],
+  [ageDays?ageDays+" days":"—","lab age"],
+  [s.calibration_n??"—","calibration samples"],
+  [s.open_count??"—","open positions"],
+  [(s.gap_count??0)+" · longest "+(s.longest_gap_mins??0)+"m","no-trade gaps >30m"],
+ ].map(([v,l])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
+ document.getElementById("race-chart").innerHTML=raceChart(ins);
+ document.getElementById("cal-chart").innerHTML=calChart(ins);
+ const mid=(ins.calibration||[]).find(x=>x.bucket===60);
+ document.getElementById("cal-caption").innerHTML=
+  `Dots on the dashed line = the model told the truth. Ours is <b>honest at the extremes</b> (says 95%+, happens ~100%;
+   says under 10%, happens ~0%) but <b>overconfident in the middle</b>${mid?` — says ~${Math.round(mid.model*100)}%,
+   actually happens ${Math.round(mid.actual*100)}% (n=${mid.n})`:""}. The pink market line hugs the diagonal closer
+   mid-range: the crowd is smarter than us there. Our edge isn't being smarter everywhere — it's catching
+   <b>stale price tags</b> where model and market disagree by 7+ points. Small buckets, still noisy — that's why
+   200 trades isn't "proven."`;
+ const cp=ins.coin_pnl||[];const mx=Math.max(...cp.map(c=>Math.abs(c.pnl)),1);
+ const coinColor={BTC:"#f7931a",ETH:"#627eea",SOL:"#14f195",XRP:"#00aae4",DOGE:"#e3b505"};
+ document.getElementById("coin-heat").innerHTML=cp.map(c=>{
+  const a=0.10+0.5*Math.abs(c.pnl)/mx;
+  const bg=c.pnl>=0?`rgba(45,212,191,${a.toFixed(2)})`:`rgba(251,113,133,${a.toFixed(2)})`;
+  return `<div class="tile" style="background:${bg}">
+   <div class="coin" style="color:${coinColor[c.coin]||"#fff"}">${c.coin}</div>
+   <div class="amt">${c.pnl>=0?"+":"−"}$${Math.abs(c.pnl).toFixed(2)}</div>
+   <div class="sub2">${c.wins}/${c.n} wins · ${c.n?Math.round(100*c.wins/c.n):0}%</div></div>`}).join("");
+ const tot=cp.reduce((a,c)=>a+c.pnl,0);
+ const doge=cp.find(c=>c.coin==="DOGE"),btc=cp.find(c=>c.coin==="BTC");
+ document.getElementById("coin-caption").innerHTML=
+  `Follow+Hold log profit totals <b>${tot>=0?"+":"−"}$${Math.abs(tot).toFixed(2)}</b> across coins
+   (lane equity also carries a small pre-log balance from the earlier BTC race).
+   ${doge&&tot>0?`<b>DOGE alone is ${Math.round(100*doge.pnl/tot)}% of it</b> — the thinnest coin. `:""}
+   ${btc?`BTC, the thickest and fastest-updating market, is ${btc.pnl<0?"<b>negative</b>":"barely positive"}.
+   That's the thinness theory in one row: edge lives where price tags lag. Warning: thin cuts both ways with
+   real money — paper fills instantly, real orders may not.`:""}`;
+ document.getElementById("entry-chart").innerHTML=entryChart(ins);
+ const op=ins.open_positions||[];
+ document.getElementById("ins-open").innerHTML=op.length?op.map(p=>{
+  const un=p.unreal;const cls=un===null?"":(un>=0?"pos":"neg");
+  return `<tr><td>${esc((LANES[p.lane]||[p.lane])[0])}</td>
+  <td>${esc(p.coin||p.label||p.ticker)}</td><td>${esc(p.side||"—")}</td>
+  <td>${Math.round(p.entry*100)}¢</td>
+  <td>${p.bid===null?"—":Math.round(p.bid*100)+"¢"}</td><td>${p.contracts}</td>
+  <td>$${Number(p.cost).toFixed(2)} → ${p.value===null?"—":"$"+p.value.toFixed(2)}</td>
+  <td class="${cls}">${un===null?"—":(un>=0?"+":"−")+"$"+Math.abs(un).toFixed(2)}</td>
+  <td>${p.prob==null?"—":Math.round(p.prob*100)+"%"}</td>
+  <td>${p.edge==null?"—":(p.edge*100).toFixed(1)+"pts"}</td></tr>`}).join("")
+  :`<tr><td colspan=10>No open positions — passing is free.</td></tr>`;}
 async function refresh(){
  try{const r=await fetch(URL_,{headers:{apikey:KEY}});const rows=await r.json();const d=rows[0].data;lastData=d;
   const ageS=Math.max(0,Math.round((Date.now()-new Date(rows[0].updated_at))/1000));
@@ -253,6 +443,7 @@ async function refresh(){
   document.getElementById("bars-coin").innerHTML=
    COIN_LANES.filter(k=>d.crypto&&d.crypto[k])
     .map(k=>laneBar("coin",k,d.crypto[k],sc,(lt.crypto||{})[k])).join("");
+  renderInsights(d);
   applySearch();
  }catch(e){document.getElementById("stamp").textContent="reconnecting…";}}
 function applySearch(){const s=document.getElementById("q").value.trim().toLowerCase();
