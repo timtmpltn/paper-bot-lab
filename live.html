@@ -87,6 +87,14 @@ border:1px solid var(--c);border-radius:99px;padding:4px 11px;background:rgba(25
 .tile .amt{font-size:28px;font-weight:900;margin:4px 0 2px}
 .tile .sub2{font-size:12px;color:#e0e7ff;opacity:.85}
 .axis{fill:#8b93b8;font-size:11px}
+.scopebanner{background:linear-gradient(135deg,rgba(45,212,191,.18),rgba(124,58,237,.18));
+border:1px solid rgba(94,234,212,.45);border-radius:14px;padding:14px 18px;margin:14px 0 4px;
+color:#e0f2fe;font-size:14px;line-height:1.65}
+.scopebanner b{color:#5eead4}
+.scope{display:inline-block;vertical-align:2px;margin-left:8px;padding:2px 10px;border-radius:99px;
+background:rgba(45,212,191,.16);border:1px solid rgba(94,234,212,.5);color:#99f6e4;
+font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.scope.split{background:rgba(227,181,5,.14);border-color:rgba(227,181,5,.55);color:#fde68a}
 </style></head><body>
 <h1>Paper Bot <span>Lab</span></h1>
 <input id="q" placeholder="Search trades, coins, lanes…">
@@ -122,35 +130,43 @@ the thinness theory is wrong.</p>
 <h2><span>Insights</span> — is the math honest?</h2>
 <p class="note">The lane tabs show who's winning. This tab shows <b>why</b> — and whether to believe it.
 Every chart here is computed live from the same logs the lanes trade on. No cherry-picking: the ugly parts stay in.</p>
+<div class="scopebanner"><b>Scope — read this first:</b> the main lanes don't trade one coin.
+Each lane trades <b>all 5 crypto coins together (BTC · ETH · SOL · XRP · DOGE)</b>, so most charts
+on this tab pool all 5 coins into one number — that's the strategy as it actually runs.
+Important catch: the coins <b>move together</b> (when BTC drops, the rest usually follow), so 5 coins
+is <b>not 5 independent bets</b> — one bad market move can hit every position at once, and the trade
+count overstates how much truly separate evidence we have. The per-coin truth — which coin is really
+carrying the profit — is in the <b>coin-by-coin heatmap</b> below and the <b>Coin Lab</b> tab.
+Anything pooled is labeled <span class="scope">All 5 coins combined</span></div>
 <div class="statgrid" id="ins-stats"></div>
 
-<div class="panel"><h3>The race — every crypto lane, one track</h3>
+<div class="panel"><h3>The race — every crypto lane, one track<span class="scope">All 5 coins combined</span></h3>
 <div class="legend" id="race-legend"></div>
 <div id="race-chart"></div>
-<p class="caption">Same starting line ($100 fake), same prices, different rules. <b>Gray bands</b> = stretches over
+<p class="caption">Each line is one lane trading <b>all 5 coins together</b> — not a single coin. Same starting line ($100 fake), same prices, different rules. <b>Gray bands</b> = stretches over
 30 minutes with no trades logged — bots down (runtime restarts) or passing because nothing was mispriced.
 We show them instead of hiding them: downtime is part of the data. Click a lane name to hide/show it.</p></div>
 
-<div class="panel"><h3>Calibration — when the model says 70%, does it happen 70% of the time?</h3>
+<div class="panel"><h3>Calibration — when the model says 70%, does it happen 70% of the time?<span class="scope">All 5 coins combined</span></h3>
 <div id="cal-chart"></div>
 <p class="caption" id="cal-caption"></p></div>
 
-<div class="panel"><h3>Where Follow+Hold's money came from, coin by coin</h3>
+<div class="panel"><h3>Where Follow+Hold's money came from, coin by coin<span class="scope split">Per-coin split — the exception</span></h3>
 <div class="heat" id="coin-heat"></div>
 <p class="caption" id="coin-caption"></p></div>
 
-<div class="panel"><h3>Cheap entries vs expensive entries (Follow+Hold)</h3>
+<div class="panel"><h3>Cheap entries vs expensive entries (Follow+Hold)<span class="scope">All 5 coins combined</span></h3>
 <div id="entry-chart"></div>
-<p class="caption">Grouped by the price paid. <b>70–79¢ entries</b> have been the sweet spot so far —
+<p class="caption">All 5 coins pooled, grouped by the price paid. <b>70–79¢ entries</b> have been the sweet spot so far —
 strong favorites bought at a discount. 80¢+ wins almost every time but pays so little it barely profits:
 that's the favorite trap in one picture. (Entry <i>edge</i> isn't logged per closed trade, so we chart the
 real logged price instead of inventing a number.)</p></div>
 
-<div class="panel"><h3>Open positions right now</h3>
+<div class="panel"><h3>Open positions right now<span class="scope">All 5 coins + sports</span></h3>
 <div class="scrollx"><table>
 <tr><th>Lane</th><th>Coin / market</th><th>Side</th><th>Bought</th><th>Now (bid)</th><th>Contracts</th><th>Cost → Value</th><th>Unrealized</th><th>Model/fair</th><th>Edge</th></tr>
 <tbody id="ins-open"></tbody></table></div>
-<p class="caption">Crypto bids are live from the WebSocket feed; value = contracts × bid, before sell fees.
+<p class="caption">Every open bet across all lanes — crypto positions span all 5 coins (each row names its coin), plus sports. Crypto bids are live from the WebSocket feed; value = contracts × bid, before sell fees.
 Sports positions have no live bid feed yet, so they show cost only — no made-up prices.</p></div>
 </div>
 <h2>Lab rules</h2>
@@ -365,19 +381,19 @@ function renderInsights(d){const ins=d.insights;
  const ageDays=s.lab_start?Math.max(1,Math.round((Date.now()-Date.parse(s.lab_start))/864e5)):null;
  const bestName=s.best_lane?(LANES[s.best_lane]||[s.best_lane])[0]:"—";
  document.getElementById("ins-stats").innerHTML=[
-  [s.total_trades??"—","lane-trades closed"],
-  [bestName+" $"+Number(s.best_equity||100).toFixed(0),"best lane"],
-  [s.trades_today??"—","lane entries today (UTC)"],
+  [s.total_trades??"—","lane-trades closed · all lanes"],
+  [bestName+" $"+Number(s.best_equity||100).toFixed(0),"best lane · trades all 5 coins"],
+  [s.trades_today??"—","lane entries today (UTC) · crypto+sports"],
   [ageDays?ageDays+" days":"—","lab age"],
-  [s.calibration_n??"—","calibration samples"],
-  [s.open_count??"—","open positions"],
+  [s.calibration_n??"—","calibration samples · all 5 coins"],
+  [s.open_count??"—","open positions · crypto+sports"],
   [(s.gap_count??0)+" · longest "+(s.longest_gap_mins??0)+"m","no-trade gaps >30m"],
  ].map(([v,l])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("");
  document.getElementById("race-chart").innerHTML=raceChart(ins);
  document.getElementById("cal-chart").innerHTML=calChart(ins);
  const mid=(ins.calibration||[]).find(x=>x.bucket===60);
  document.getElementById("cal-caption").innerHTML=
-  `Dots on the dashed line = the model told the truth. Ours is <b>honest at the extremes</b> (says 95%+, happens ~100%;
+  `All 5 coins pooled into one chart. Dots on the dashed line = the model told the truth. Ours is <b>honest at the extremes</b> (says 95%+, happens ~100%;
    says under 10%, happens ~0%) but <b>overconfident in the middle</b>${mid?` — says ~${Math.round(mid.model*100)}%,
    actually happens ${Math.round(mid.actual*100)}% (n=${mid.n})`:""}. The pink market line hugs the diagonal closer
    mid-range: the crowd is smarter than us there. Our edge isn't being smarter everywhere — it's catching
@@ -395,7 +411,7 @@ function renderInsights(d){const ins=d.insights;
  const tot=cp.reduce((a,c)=>a+c.pnl,0);
  const doge=cp.find(c=>c.coin==="DOGE"),btc=cp.find(c=>c.coin==="BTC");
  document.getElementById("coin-caption").innerHTML=
-  `Follow+Hold log profit totals <b>${tot>=0?"+":"−"}$${Math.abs(tot).toFixed(2)}</b> across coins
+  `This is the one chart that splits the pool back apart, coin by coin. Follow+Hold log profit totals <b>${tot>=0?"+":"−"}$${Math.abs(tot).toFixed(2)}</b> across coins
    (lane equity also carries a small pre-log balance from the earlier BTC race).
    ${doge&&tot>0?`<b>DOGE alone is ${Math.round(100*doge.pnl/tot)}% of it</b> — the thinnest coin. `:""}
    ${btc?`BTC, the thickest and fastest-updating market, is ${btc.pnl<0?"<b>negative</b>":"barely positive"}.
