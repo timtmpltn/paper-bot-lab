@@ -38,7 +38,7 @@ box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px var(--c),0 0 40px -8px var(--c)}
 <h1>Paper Bot <span>Lab</span></h1>
 <input id="q" placeholder="Search trades, coins, lanes…">
 <div class="sub" id="stamp">Fake money. Real math. Loading…</div>
-<span class="pill">5 coins · BTC ETH SOL XRP DOGE</span><span class="pill">Sports: NFL NBA NHL NCAAF</span><span class="pill">$5 max / trade</span><span class="pill">live · refreshes 10s</span>
+<span class="pill">5 coins · BTC ETH SOL XRP DOGE</span><span class="pill">Sports: NFL NBA NHL NCAAF</span><span class="pill">$5 max / trade</span><span class="pill">live · refreshes 5s</span>
 <h2>Crypto lanes</h2><div class="grid" id="crypto"></div>
 <h2>Sports lanes</h2><div class="grid" id="sports"></div>
 <h2>Recent crypto trades</h2>
@@ -137,5 +137,5 @@ function applySearch(){const s=document.getElementById("q").value.trim().toLower
   tr.style.display=hit?"":"none";
   tr.style.background=(s&&hit)?"rgba(34,211,238,.18)":"";});}
 document.getElementById("q").addEventListener("input",applySearch);
-refresh();setInterval(refresh,10000);
+refresh();setInterval(refresh,5000);
 </script></body></html>
