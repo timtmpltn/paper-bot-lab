@@ -123,7 +123,10 @@ def load():
 
 
 def save(s):
-    json.dump(s, open(STATE, "w"), indent=2)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(s, fh, indent=2)
+    os.replace(tmp, STATE)  # atomic: kill mid-save can't corrupt state
 
 
 def log(row):
@@ -287,6 +290,9 @@ def step(state):
 
 if __name__ == "__main__":
     minutes = float(sys.argv[1]) if len(sys.argv) > 1 else 0
+    if minutes > 0:  # lock BEFORE load/save: a duplicate must not touch state
+        from single_instance import acquire
+        acquire("sports_multi")
     state = load()
     if minutes <= 0:
         step(state)
