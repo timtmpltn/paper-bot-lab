@@ -130,7 +130,10 @@ def load():
 
 
 def save(s):
-    json.dump(s, open(STATE, "w"), indent=2)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(s, fh, indent=2)
+    os.replace(tmp, STATE)  # atomic: kill mid-save can't corrupt state
 
 
 def log(row):
@@ -173,6 +176,8 @@ def step(state):
         # market, settled later. 5 coins x 4/hr = 20 samples/hr even when
         # no lane trades.
         if 6 < mins_left < 8 and m["ticker"] not in _snapped:
+            if len(_snapped) > 500:
+                _snapped.clear()
             _snapped.add(m["ticker"])
             new = not os.path.exists(CAL)
             with open(CAL, "a", newline="") as fh:
@@ -238,7 +243,7 @@ def step(state):
                         continue
                     cost = round(contracts * (ask + fee(ask)), 2)
                     st["bankroll"] = round(st["bankroll"] - cost, 2)
-                    st["entered"].append(m["ticker"])
+                    st["entered"] = (st["entered"] + [m["ticker"]])[-100:]
                     st["positions"].append(
                         {"coin": coin, "ticker": m["ticker"], "side": side,
                          "price": ask, "contracts": contracts, "cost": cost,
@@ -253,6 +258,9 @@ def step(state):
 
 if __name__ == "__main__":
     minutes = float(sys.argv[1]) if len(sys.argv) > 1 else 0
+    if minutes > 0:  # lock BEFORE load/save: a duplicate must not touch state
+        from single_instance import acquire
+        acquire("crypto_multi")
     state = load()
     save(state)
     if minutes <= 0:
