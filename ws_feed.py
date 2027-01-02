@@ -74,4 +74,6 @@ def run():
             time.sleep(10)
 
 if __name__ == "__main__":
+    from single_instance import acquire
+    acquire("ws_feed")
     run()
