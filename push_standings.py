@@ -21,7 +21,36 @@ def read_rows(fname):
     if not os.path.exists(p):
         return []
     with open(p, newline="") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    return dedupe_rows(rows)
+
+def dedupe_rows(rows):
+    """Drop duplicate-process log rows (2027-01-01 audit: 312 extra rows in
+    crypto log from supervisor-race duplicates; raw logs stay untouched).
+    A lane enters/closes a ticker at most once, so (variant, ticker, event)
+    is unique; keep the LAST copy — state kept the last writer's version
+    (5 cash_outs differ, state matches keep-last exactly). Calibration
+    snapshots are unique per ticker; keep the FIRST."""
+    if not rows:
+        return rows
+    if "variant" in rows[0]:
+        seen, out = {}, []
+        for r in rows:
+            k = (r["variant"], r["ticker"], r["event"])
+            if k in seen:
+                out[seen[k]] = None  # superseded by later copy
+            seen[k] = len(out)
+            out.append(r)
+        return [r for r in out if r is not None]
+    if "model_p_yes" in rows[0]:
+        seen, out = set(), []
+        for r in rows:
+            if r["ticker"] in seen:
+                continue
+            seen.add(r["ticker"])
+            out.append(r)
+        return out
+    return rows
 
 def format_row(r, entries):
     price = float(r["price"])
@@ -215,11 +244,22 @@ def snapshot():
             all_equities.update(equities)
     out["series"] = out["series_crypto"]  # back-compat alias
     try:
-        out["insights"] = insights(states.get("crypto", {}),
-                                   states.get("sports", {}), all_equities)
+        out["insights"] = cached_insights(states.get("crypto", {}),
+                                          states.get("sports", {}), all_equities)
     except Exception as e:  # insights must never break standings
         out["insights"] = {"error": str(e)}
     return out
+
+_ins_cache = {"at": 0.0, "data": None}
+def cached_insights(crypto_state, sports_state, equities):
+    """Heavy insights (calibration/race/gaps over full logs) recompute at
+    most every 120s; standings themselves stay 15s-fresh. Open positions
+    inside insights may lag up to 120s — lane cards remain realtime."""
+    now = time.time()
+    if _ins_cache["data"] is None or now - _ins_cache["at"] > 120:
+        _ins_cache["data"] = insights(crypto_state, sports_state, equities)
+        _ins_cache["at"] = now
+    return _ins_cache["data"]
 
 def push():
     body = json.dumps([{"id": 1, "data": snapshot(),
@@ -233,6 +273,10 @@ def push():
         return r.status
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, HERE)
+    from single_instance import acquire
+    acquire("push_standings")
     while True:
         try:
             print("pushed", push(), flush=True)
